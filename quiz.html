@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>计算机接口技术 · 答题闯关 Pro</title>
+<style>
+:root {
+  --pri: #6c63ff; --pri-light: #f0eeff; --accent: #ff6584;
+  --green: #43b89c; --yellow: #ffb347; --red: #ff4d6d;
+  --bg: #f8f9fc; --card: #fff; --text: #2d2d2d;
+  --muted: #888; --border: #e8e8f0; --shadow: 0 2px 12px rgba(0,0,0,.06);
+  --correct-bg: #e3faf2; --wrong-bg: #fff0f0; --hero-bg: linear-gradient(135deg, #6c63ff 0%, #a78bfa 60%, #f9a8d4 100%);
+}
+.dark {
+  --pri: #a78bfa; --pri-light: #2d2550; --accent: #ff6584;
+  --green: #43b89c; --yellow: #ffb347; --red: #ff4d6d;
+  --bg: #1a1a2e; --card: #252540; --text: #e0e0e0;
+  --muted: #999; --border: #3a3a55; --shadow: 0 2px 12px rgba(0,0,0,.3);
+  --correct-bg: #1a3d35; --wrong-bg: #3d1a1a; --hero-bg: linear-gradient(135deg, #3d2da6 0%, #5b4cc4 60%, #8b3a6a 100%);
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body {
+  font-family: -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.7;
+  transition: background .3s, color .3s;
+}
+
+.hero {
+  background: var(--hero-bg); color: #fff; padding: 16px 12px 14px; text-align: center;
+  box-shadow: 0 4px 20px rgba(108,99,255,.35); position: sticky; top: 0; z-index: 100;
+}
+.hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hero h1 { font-size: 16px; font-weight: 700; flex: 1; text-align: center; }
+.hero .sub { font-size: 11px; opacity: .85; margin-top: 2px; }
+.hero-actions { display: flex; gap: 4px; }
+.hero-btn {
+  width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.5);
+  background: transparent; color: #fff; cursor: pointer; font-size: 14px;
+  display: flex; align-items: center; justify-content: center; transition: all .2s;
+}
+.hero-btn:active { background: rgba(255,255,255,.2); }
+
+.progress-wrap { background: rgba(255,255,255,.25); height: 5px; margin: 8px 0 0; overflow: hidden; border-radius: 3px; }
+.progress-bar { background: #fff; height: 100%; transition: width .3s; border-radius: 3px; }
+.progress-info { display: flex; justify-content: space-between; color: rgba(255,255,255,.85); font-size: 11px; padding: 2px 0 0; }
+.timer-display { font-size: 12px; font-weight: 600; color: #fff; min-width: 40px; text-align: right; }
+
+.container { max-width: 680px; margin: 0 auto; padding: 10px 12px 80px; }
+
+/* Question Grid */
+.q-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-bottom: 12px; }
+.q-grid-dot {
+  aspect-ratio: 1; border-radius: 6px; font-size: 10px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  border: 1.5px solid var(--border); background: var(--card); color: var(--muted);
+  transition: all .15s; min-width: 0; user-select: none;
+}
+.q-grid-dot.cur { border-color: var(--pri); border-width: 2px; color: var(--pri); }
+.q-grid-dot.correct { background: var(--green); color: #fff; border-color: var(--green); }
+.q-grid-dot.wrong { background: var(--red); color: #fff; border-color: var(--red); }
+.q-grid-dot.bookmarked::after { content: '⭐'; font-size: 6px; position: absolute; top: -2px; right: -1px; }
+.q-grid-dot { position: relative; }
+
+/* Filter */
+.filter-wrap { margin-bottom: 10px; }
+.filter-toggle {
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 8px 12px; font-size: 13px; cursor: pointer; width: 100%; text-align: left;
+  color: var(--text); display: flex; justify-content: space-between; align-items: center;
+  box-shadow: var(--shadow);
+}
+.filter-panel {
+  display: none; background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px 10px; margin-top: 4px; box-shadow: var(--shadow);
+  flex-wrap: wrap; gap: 6px;
+}
+.filter-panel.show { display: flex; }
+.filter-chip {
+  font-size: 11px; padding: 5px 12px; border-radius: 20px; cursor: pointer;
+  border: 1.5px solid var(--border); background: var(--bg); color: var(--muted);
+  font-weight: 600; transition: all .2s; white-space: nowrap; user-select: none;
+}
+.filter-chip.on { background: var(--pri-light); color: var(--pri); border-color: var(--pri); }
+
+/* Cards */
+.q-card {
+  background: var(--card); border-radius: 14px; padding: 16px;
+  margin-bottom: 10px; box-shadow: var(--shadow); border: 1px solid var(--border);
+}
+.q-card.correct { border-color: var(--green); background: var(--correct-bg); }
+.q-card.wrong { border-color: var(--red); background: var(--wrong-bg); }
+.q-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.q-category { font-size: 11px; background: var(--pri-light); color: var(--pri); padding: 2px 10px; border-radius: 20px; font-weight: 600; white-space: nowrap; }
+.q-num { font-size: 12px; color: var(--muted); font-weight: 500; }
+.q-text { font-size: 15px; font-weight: 600; margin-bottom: 12px; line-height: 1.6; }
+.q-meta { display: flex; gap: 6px; align-items: center; }
+
+/* Options */
+.options { display: flex; flex-direction: column; gap: 7px; }
+.opt {
+  display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px;
+  border-radius: 10px; border: 2px solid var(--border); cursor: pointer;
+  transition: all .2s; font-size: 14px; background: var(--card);
+}
+.opt:hover { border-color: var(--pri); background: var(--pri-light); }
+.opt.selected { border-color: var(--pri); background: var(--pri-light); font-weight: 600; }
+.opt.correct-opt { border-color: var(--green); background: var(--correct-bg); }
+.opt.wrong-opt { border-color: var(--red); background: var(--wrong-bg); }
+.opt.disabled { pointer-events: none; opacity: .7; }
+.opt-letter {
+  width: 26px; height: 26px; border-radius: 50%; background: var(--pri-light);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 12px; color: var(--pri); flex-shrink: 0;
+}
+.opt-text { flex: 1; padding-top: 2px; }
+.opt-icon { font-size: 18px; flex-shrink: 0; display: none; }
+.opt.correct-opt .opt-icon,.opt.wrong-opt .opt-icon { display: block; }
+
+.explanation {
+  margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+  font-size: 13px; line-height: 1.6; display: none;
+}
+.explanation.show { display: block; }
+.explanation.correct { background: var(--correct-bg); border-left: 4px solid var(--green); }
+.explanation.wrong { background: var(--wrong-bg); border-left: 4px solid var(--red); }
+.explanation .exp-title { font-weight: 700; margin-bottom: 2px; font-size: 13px; }
+.explanation.correct .exp-title { color: #1d8e6d; }
+.explanation.wrong .exp-title { color: var(--red); }
+
+code {
+  background: var(--pri-light); color: #5b21b6; padding: 1px 5px;
+  border-radius: 4px; font-size: 12px; font-family: 'Menlo','Consolas',monospace;
+}
+
+/* Navigation */
+.q-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.btn {
+  padding: 10px 18px; border-radius: 10px; border: none; font-size: 14px;
+  font-weight: 600; cursor: pointer; transition: all .2s; user-select: none;
+}
+.btn-pri { background: var(--pri); color: #fff; }
+.btn-pri:active { opacity: .85; }
+.btn-outline { background: var(--card); color: var(--pri); border: 2px solid var(--pri); }
+.btn-outline:active { background: var(--pri-light); }
+.btn-outline:disabled { border-color: #ccc; color: #ccc; cursor: not-allowed; background: var(--card); }
+.btn-sm { padding: 6px 14px; font-size: 12px; border-radius: 8px; }
+.btn-bookmark {
+  padding: 4px 10px; font-size: 11px; border-radius: 16px; border: 1.5px solid var(--yellow);
+  background: transparent; color: var(--yellow); cursor: pointer; font-weight: 600;
+}
+.btn-bookmark.active { background: var(--yellow); color: #fff; }
+
+/* Welcome */
+.welcome-card {
+  background: var(--card); border-radius: 14px; padding: 24px 18px;
+  text-align: center; box-shadow: var(--shadow); border: 1px solid var(--border);
+}
+.welcome-card .emoji { font-size: 40px; margin-bottom: 8px; }
+.welcome-card h2 { font-size: 18px; margin-bottom: 6px; color: var(--pri); }
+.welcome-card .info { font-size: 12px; color: var(--muted); margin: 8px 0; }
+.cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 12px 0; text-align: left; }
+.cat-chip { font-size: 11px; background: var(--pri-light); padding: 5px 8px; border-radius: 8px; color: var(--pri); font-weight: 600; }
+.stat-row { display: flex; justify-content: center; gap: 16px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+/* Result */
+.result-card {
+  background: var(--card); border-radius: 14px; padding: 24px 18px;
+  text-align: center; box-shadow: var(--shadow); border: 1px solid var(--border);
+}
+.result-score { font-size: 56px; font-weight: 800; color: var(--pri); }
+.result-detail { font-size: 13px; color: var(--muted); margin: 4px 0 12px; }
+.result-bar-wrap { background: var(--pri-light); border-radius: 20px; height: 10px; overflow: hidden; margin: 12px 0; }
+.result-bar { height: 100%; border-radius: 20px; transition: width .6s; }
+.result-stats { display: flex; justify-content: center; gap: 24px; margin: 14px 0; }
+.stat-val { font-size: 24px; font-weight: 800; }
+.stat-lbl { font-size: 11px; color: var(--muted); }
+.stat-green .stat-val { color: var(--green); }
+.stat-red .stat-val { color: var(--red); }
+.result-msg { font-size: 14px; margin: 10px 0; font-weight: 600; }
+.result-review { margin-top: 12px; }
+
+/* Category breakdown */
+.cat-breakdown { text-align: left; margin-top: 12px; }
+.cat-breakdown h4 { font-size: 13px; margin-bottom: 8px; }
+.cat-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 12px; }
+.cat-row .cat-label { flex: 0 0 90px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cat-row .cat-bar-wrap { flex: 1; background: var(--pri-light); border-radius: 8px; height: 8px; overflow: hidden; }
+.cat-row .cat-bar { height: 100%; border-radius: 8px; transition: width .4s; }
+.cat-row .cat-pct { flex: 0 0 35px; text-align: right; font-weight: 600; }
+
+/* Review items */
+.review-item {
+  background: var(--card); border-radius: 12px; padding: 12px;
+  margin-bottom: 8px; border: 1px solid var(--border); text-align: left;
+}
+.review-item.wrong-item { border-left: 4px solid var(--red); }
+.review-q { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.review-answer { font-size: 11px; color: var(--muted); }
+.badge { display:inline-block; padding:2px 8px; border-radius:12px; font-size:10px; font-weight:700; }
+.badge-wrong { background: var(--wrong-bg); color: var(--red); }
+
+/* Bottom bar */
+.bottom-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
+  border-top: 1px solid var(--border); padding: 8px 12px;
+  display: flex; justify-content: center; gap: 8px; z-index: 99;
+  box-shadow: 0 -2px 10px rgba(0,0,0,.05);
+}
+
+/* Floating back to top */
+.fab {
+  position: fixed; right: 14px; bottom: 70px; width: 38px; height: 38px;
+  background: var(--pri); color: #fff; border-radius: 50%;
+  display: none; align-items: center; justify-content: center;
+  font-size: 16px; cursor: pointer; box-shadow: 0 4px 14px rgba(108,99,255,.5);
+  z-index: 200; border: none; transition: opacity .3s;
+}
+.fab.show { display: flex; }
+
+.wrong-mode-banner {
+  background: #fff3cd; color: #856404; padding: 8px 12px; border-radius: 10px;
+  font-size: 12px; font-weight: 600; text-align: center; margin-bottom: 8px;
+}
+.dark .wrong-mode-banner { background: #3d3520; color: #ffb347; }
+
+@media (max-width: 420px) {
+  .cat-grid { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 14px; }
+  .q-text { font-size: 14px; }
+  .opt { font-size: 13px; padding: 9px 10px; }
+  .btn { font-size: 13px; padding: 8px 14px; }
+}
+</style>
+</head>
+<body>
+
+<div class="hero" id="heroBar">
+  <div class="hero-top">
+    <button class="hero-btn" onclick="toggleDark()" title="深色模式">🌙</button>
+    <h1>🖥️ 接口技术 · 答题闯关 Pro</h1>
+    <span class="timer-display" id="timerDisplay">--:--</span>
+  </div>
+  <div class="sub">🌸 为姐姐大人定制 · 分类筛选 · 错题本 · 计时器</div>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+  <div class="progress-info">
+    <span id="progressLabel">准备开始</span>
+    <span id="scoreLabel"></span>
+  </div>
+</div>
+
+<div class="container" id="app"></div>
+<div class="bottom-bar" id="bottomBar" style="display:none;">
+  <button class="btn btn-outline btn-sm" onclick="prevQuestion()" id="btnPrev">◀ 上一题</button>
+  <button class="btn btn-outline btn-sm" onclick="nextQuestion()" id="btnNext">下一题 ▶</button>
+  <button class="btn btn-pri btn-sm" onclick="finishTest()" id="btnSubmit">📊 交卷</button>
+</div>
+<button class="fab" id="fabTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆</button>
+
+<script>
+// ═══════════════════════════════
+// 题库加载
+// ═══════════════════════════════
+const QUESTION_BANK = [];
+function Q(cat, q, opts, ans, exp) {
+  QUESTION_BANK.push({ category: cat, question: q, options: opts, answer: ans, explanation: exp });
+}
+
+// ═══ 加载题库（复用之前全部题目 + 修复占位符）═══
+// 将完整的题库数组代码内联——从原文件提取所有Q()调用和moreQ数组
+const _loadQuestions = function() {
+// 8086 汇编语言基础
+Q('8086汇编','8086 CPU 有多少个16位通用数据寄存器？',['2个','4个','8个','14个'],1,'8086共有14个16位寄存器，通用数据寄存器有4个：AX、BX、CX、DX。');
+Q('8086汇编','AX寄存器可拆分为哪两个8位寄存器？',['AH和AL','AXH和AXL','AH和AX','AL和AR'],0,'AX(16位)=AH(高8位)+AL(低8位)。同理BX=BH+BL,CX=CH+CL,DX=DH+DL。');
+Q('8086汇编','接口编程中CX寄存器的主要作用？',['存放端口地址','LOOP循环计数器','存放I/O数据','存放段地址'],1,'CX是LOOP指令专用计数器。每次LOOP执行CX自动减1，减到0停止。');
+Q('8086汇编','端口地址>FFH时，地址必须存放在哪个寄存器？',['AX','BX','CX','DX'],3,'>FFH时不能直接在OUT/IN中写立即数，必须先MOV DX,端口地址→OUT DX,AL。');
+Q('8086汇编','8086有多少根地址线？最大寻址范围？',['16根，64KB','20根，1MB','24根，16MB','32根，4GB'],1,'8086有20根地址线(A₁₉~A₀)，寻址2²⁰=1MB。采用"段地址:偏移地址"分段机制。');
+Q('8086汇编','8086数据总线是多少位？',['8位','16位','20位','32位'],1,'8086数据总线16位。但接口芯片通常8位，所以常用AL传输。');
+Q('8086汇编','SP寄存器的作用？',['存放源数据地址','存放目的数据地址','指向栈顶','指向代码段'],2,'SP始终指向当前栈顶。PUSH时SP减2，POP时SP加2。栈向低地址增长。');
+Q('8086汇编','段寄存器DS可以直接用MOV DS,2000H初始化吗？',['可以','不可以，须通过通用寄存器中转','只能在实模式下','DS只能通过POP设置'],1,'段寄存器不能直接赋立即数。正确：MOV AX,2000H→MOV DS,AX。');
+Q('8086汇编','数字后缀H表示什么？',['十进制','二进制','八进制','十六进制'],3,'H=Hexadecimal。以字母开头的十六进制数前面须加0（如0A8H）。');
+Q('8086汇编','MOV AX,1234H中源操作数寻址方式？',['立即寻址','寄存器寻址','直接寻址','寄存器间接寻址'],0,'1234H是直接写在指令中的立即数→立即寻址。');
+Q('8086汇编','MOV AX,[2000H]中源操作数寻址方式？',['立即寻址','寄存器寻址','直接寻址','寄存器间接寻址'],2,'方括号内是纯数字[2000H]→直接寻址（去内存地址2000H处取数据）。');
+Q('8086汇编','MOV AX,[BX]中源操作数寻址方式？',['直接寻址','寄存器间接寻址','寄存器相对寻址','基址变址寻址'],1,'方括号内只有BX→BX内容作为内存地址→寄存器间接寻址，类似C的指针解引用。');
+Q('8086汇编','MOV AX,[BX+10H]中源操作数寻址方式？',['寄存器间接寻址','寄存器相对寻址','基址变址寻址','相对基址变址寻址'],1,'方括号内"寄存器+数字"→寄存器相对寻址。');
+Q('8086汇编','MOV AX,[BX+SI]中源操作数寻址方式？',['寄存器相对寻址','寄存器间接寻址','基址变址寻址','相对基址变址寻址'],2,'两个寄存器相加[BX+SI]→基址变址寻址。');
+Q('8086汇编','8086有多少种基本寻址方式？',['5种','6种','7种','8种'],2,'7种：立即、寄存器、直接、寄存器间接、寄存器相对、基址变址、相对基址变址。');
+Q('8086汇编','MOV [BX],[SI]合法吗？',['合法','不合法，两操作数不能同时是内存'],1,'不合法！8086不允许两个操作数同为内存。正确：MOV AX,[SI]→MOV [BX],AX。');
+Q('8086汇编','从I/O端口读数据用哪条指令？',['MOV','OUT','IN','LEA'],2,'IN从I/O端口读入：IN AL,DX(8位)或IN AX,DX(16位)。数据只能进入AL/AX。');
+Q('8086汇编','把数据输出到I/O端口用哪条指令？',['MOV','OUT','IN','LEA'],1,'OUT：OUT DX,AL(8位)或OUT DX,AX(16位)。数据只能来自AL/AX。');
+Q('8086汇编','端口地址50H时正确向端口写0的指令？',['OUT 50H,0','OUT 50H,AL','MOV DX,50H;OUT DX,AL','以上都对'],1,'50H≤FFH可直接写。但OUT操作数是端口和数据寄存器，不能直接写立即数0。');
+Q('8086汇编','端口地址300H向端口输出AL的指令？',['OUT 300H,AL','OUT DX,AL','MOV DX,300H;OUT DX,AL','B和C都对'],3,'300H>FFH必须先MOV DX,300H再OUT DX,AL。');
+Q('8086汇编','LEA SI,BUF指令的作用？',['把BUF内容装入SI','把SI存入BUF','把BUF地址装入SI','BUF和SI相加'],2,'LEA取有效地址：把BUF的地址(不是内容)装入SI。相当于C的SI=&BUF。');
+Q('8086汇编','PUSH AX执行后SP如何变化？',['不变','SP=SP+2','SP=SP-2','SP=SP+1'],2,'PUSH：先SP减2再存数据。POP：先取数据再SP加2。');
+Q('8086汇编','XOR AL,AL的作用？',['AL所有位取反','AL清零','AL和AL做与运算','AL和AL做或运算'],1,'XOR AL,AL是最快清零方法，占用时钟周期比MOV AL,0更少。');
+Q('8086汇编','AND AL,0FH执行后AL发生什么？',['低4位清零','高4位清零','全部清零','低4位置1'],1,'0FH=00001111B→保留低4位不变，高4位清零。常用取低半字节。');
+Q('8086汇编','OR AL,80H执行后AL发生什么？',['最高位置1其余不变','全部置1','最低位置1','清零'],0,'80H=10000000B→只把D₇置1，其余位不变。');
+Q('8086汇编','TEST AL,02H和AND AL,02H最主要区别？',['没有区别','TEST不改变AL只影响标志位','TEST只改变AL','TEST更慢'],1,'TEST做AND运算但不写回AL，只影响ZF。查询状态位时关键：只检测不修改。');
+Q('8086汇编','LOOP NEXT指令涉及哪个寄存器自动变化？',['AX减1','BX减1','CX减1','DX减1'],2,'LOOP自动将CX减1，CX≠0则跳转。使用前须MOV CX,N。');
+Q('8086汇编','CMP AL,0后紧跟JZ LABEL，何时跳转？',['AL>0','AL=0','AL<0','始终跳转'],1,'CMP做减法不保存结果。AL=0→ZF=1→JZ跳转。');
+Q('8086汇编','无条件跳转指令是？',['JZ LABEL','JNZ LABEL','JMP LABEL','JC LABEL'],2,'JMP无条件跳转。JZ/JNZ/JC/JNC都是条件跳转。');
+Q('8086汇编','调用子程序和返回的指令是？',['JMP和RET','CALL和RET','GOTO和END','JSR和RTS'],1,'CALL调用子程序(返回地址压栈)，RET从子程序返回(弹栈)。');
+Q('8086汇编','INT 21H,AH=4CH的作用？',['键盘输入','屏幕输出','退出程序返回DOS','打开文件'],2,'AH=4CH,INT 21H是DOS功能调用：程序退出返回DOS。AL可设退出码。');
+Q('8086汇编','NOP指令的作用？',['程序结束','空操作占一个指令周期','清除所有寄存器','无条件跳转'],1,'NOP什么都不做但占一个指令周期，常用于延时微调。');
+Q('8086汇编','MOV CS,AX合法吗？',['合法','不合法，CS不能做目的操作数','合法但危险','仅保护模式合法'],1,'不合法！CS只能由JMP/CALL/RET/INT等间接修改。');
+Q('8086汇编','DIV BX(16位除法)，被除数在哪里？',['AX中','BX中','DX:AX中','CX:DX中'],2,'16位除法：被除数在DX:AX(DX高16位,AX低16位)，商在AX，余在DX。');
+Q('8086汇编','SHL AL,1执行后AL发生什么？',['右移1位','左移1位最低位补0','循环左移','不变'],1,'SHL左移：每位左移1位，最高位移入CF，最低位补0。效果=AL×2。');
+Q('8086汇编','INC AL执行后AL如何变化？',['AL=AL+1','AL=AL-1','不变','清零'],0,'INC自增+1。DEC自减-1。注意INC/DEC不影响CF。');
+Q('8086汇编','物理地址计算公式？',['段地址+偏移地址','段地址×8+偏移地址','段地址×16+偏移地址','段地址×4+偏移地址'],2,'物理地址=段地址×16+偏移地址。等价位段地址后面加一个0H再加偏移。');
+Q('8086汇编','CS=2000H,IP=0100H，下一条指令物理地址？',['20000H','20100H','21000H','20010H'],1,'物理地址=CS×16+IP=20000H+0100H=20100H。');
+Q('8086汇编','段地址=1234H偏移=5678H物理地址？',['179B8H','179B9H','12340H+5678H','不确定'],0,'1234H×10H+5678H=12340H+5678H=179B8H。');
+Q('8086汇编','ASSUME CS:CODE,DS:DATA的作用？',['分配内存','告诉汇编器段寄存器对应哪个段','初始化段寄存器','定义入口点'],1,'ASSUME是伪指令不产生机器码，不实际设置段寄存器。DS仍需MOV AX,DATA→MOV DS,AX。');
+Q('8086汇编','END START中START指什么？',['程序结束点','程序入口点(起始标号)','数据段起始地址','栈顶位置'],1,'END START告诉汇编器程序从START标号处开始执行。');
+Q('8086汇编','DB 100 DUP(?)定义了什么？',['100个字','100个字节初始值不定','100个双字','1个100字节变量'],1,'DB定义字节。100 DUP(?)定义100个字节未初始化。DB 100 DUP(0)则全部初始化为0。');
+Q('8086汇编','8086的标志寄存器中ZF表示什么？',['进位标志','零标志','溢出标志','符号标志'],1,'ZF=Zero Flag：运算结果为0时ZF=1。JZ在ZF=1时跳转。');
+Q('8086汇编','CF标志位表示什么？',['零标志','溢出标志','进位/借位标志','奇偶标志'],2,'CF=Carry Flag：加法有进位/减法有借位时CF=1。JC/JNC检测CF。');
+Q('8086汇编','SI寄存器在接口编程中的典型用途？',['存放I/O端口地址','作为发送数据的源指针','存放计数器','作为段地址'],1,'SI=Source Index源变址寄存器，配合[SI]遍历数组。LEA SI,BUF→MOV AL,[SI]→INC SI。');
+Q('8086汇编','DI寄存器的全称？',['Data Index','Destination Index','Direct Index','Double Index'],1,'DI=Destination Index目地变址寄存器，与SI配对：SI"从哪里取"，DI"往哪里存"。');
+Q('8086汇编','8086的栈操作单位是多少位？',['8位','16位','32位','可变'],1,'8086栈操作始终以16位(一个字)为单位。PUSH/POP操作数必须是16位。');
+Q('8086汇编','RET指令执行时从栈中弹出什么？',['数据','返回地址(IP)','返回地址(CS:IP)','状态字'],2,'RET(近返回)弹出IP；RETF(远返回)弹出IP和CS。');
+Q('8086汇编','ADD AX,BX执行后哪个寄存器被改变？',['只有AX','只有BX','AX和BX都改变','都不改变'],0,'ADD目的操作数=目的+源，只有AX被改变，BX不变。');
+Q('8086汇编','XOR AX,AX和MOV AX,0谁更快？',['MOV更快','XOR更快','一样快','不确定'],1,'XOR AX,AX只需2字节3个时钟周期，MOV AX,0需要3字节。');
+Q('8086汇编','IN AL,60H中60H是什么地址？',['内存地址','I/O端口地址','段地址','偏移地址'],1,'IN/OUT指令中的地址始终是I/O端口地址，不是内存地址。');
+Q('8086汇编','汇编语言分号;后面的内容是什么？',['指令的一部分','注释汇编器忽略','标签定义','宏定义'],1,'分号后面是注释，MASM编译时忽略。');
+Q('8086汇编','JNC指令在什么条件下跳转？',['CF=1','CF=0','ZF=1','ZF=0'],1,'JNC=Jump if Not Carry，CF=0时跳转。JC=CF=1时跳转。');
+Q('8086汇编','8086的标志寄存器FLAGS共有多少位？',['8位','16位','9位有效','32位'],2,'FLAGS是16位寄存器但只有9位有意义(CF/PF/AF/ZF/SF/TF/IF/DF/OF)。');
+Q('8086汇编','8086复位后CS和IP的初始值？',['CS=0000H,IP=0000H','CS=FFFFH,IP=0000H','CS=0000H,IP=FFFFH','CS=FFFFH,IP=FFFFH'],1,'复位后CS=FFFFH,IP=0000H，第一条指令从FFFF0H开始。');
+Q('8086汇编','SUB AL,BL执行后AL<BL，哪个标志被设置？',['ZF','CF','OF','SF'],1,'减法不够减→借位→CF=1。JC检测借位。');
+Q('8086汇编','MOVSB指令涉及哪两个寄存器？',['AX和BX','SI和DI','CX和DX','SP和BP'],1,'MOVSB将DS:SI指向的字节传送到ES:DI，然后SI和DI自动±1。');
+Q('8086汇编','DF=0时(CLD设置)串操作SI/DI如何变化？',['不变','自动递增','自动递减','由CX控制'],1,'DF=0(CLD)→自动递增(正向)。DF=1(STD)→自动递减(反向)。');
+Q('8086汇编','一个段最大可以有多少字节？',['256B','64KB','1MB','512B'],1,'段最大64KB(2¹⁶=65536字节)，因为偏移地址是16位。');
+
+// I/O接口基础
+Q('I/O基础','8086采用什么编址方式？',['统一编址','独立编址(I/O映射)','混合编址','无编址'],1,'8086采用独立编址，I/O空间64KB，通过M/IO引脚区分，配合IN/OUT指令。');
+Q('I/O基础','8086 I/O地址空间大小？',['256B','64KB','1MB','16MB'],1,'独立编址使用A₁₅~A₀共16根地址线，I/O空间=2¹⁶=64KB。');
+Q('I/O基础','8086如何区分访问内存还是I/O？',['地址范围自动区分','M/IO引脚电平','不同指令操作码','段寄存器的值'],1,'M/IO=0→I/O操作，M/IO=1→存储器操作。外部译码电路据此选通。');
+Q('I/O基础','独立编址相比统一编址的优点？',['指令更丰富','I/O不占用内存地址空间','编程更简单','不需要额外控制信号'],1,'独立编址：I/O有独立64KB空间不占用内存。缺点：指令种类少只能IN/OUT。');
+Q('I/O基础','统一编址相比独立编址的优点？',['地址空间更大','可用所有存储器指令操作I/O','不需要专用I/O指令','B和C都对'],3,'统一编址：所有MOV/ADD/CMP等指令都能操作I/O，编程灵活。ARM/MIPS采用。');
+Q('I/O基础','74LS138是什么类型芯片？',['8-3线编码器','3-8线译码器','D触发器','锁存器'],1,'74LS138是3-8线译码器：3个输入(A/B/C)选通8个输出之一(低有效)。');
+Q('I/O基础','74LS138的使能条件？',['G1=0,G2A=0,G2B=0','G1=1,G2A=0,G2B=0','G1=1,G2A=1,G2B=1','G1=0,G2A=1,G2B=1'],1,'G1=1(高有效)，G2A=0(低有效)，G2B=0(低有效)。任一不满足则全部输出为高。');
+Q('I/O基础','74LS138输入CBA=011哪个输出为低？',['Y₀','Y₁','Y₂','Y₃'],3,'CBA=011(二进制3)→Y₃=0(低有效)。注意A是最低位C是最高位。');
+Q('I/O基础','74LS138输入CBA=101哪个输出有效？',['Y₄','Y₅','Y₆','Y₇'],1,'CBA=101(二进制5)→Y₅=0。');
+Q('I/O基础','74LS138输出通常接接口芯片什么引脚？',['数据引脚','片选信号CS','时钟引脚','复位引脚'],1,'74LS138某个Y输出接接口芯片CS(Chip Select)。CPU发端口地址→译码器使对应Y变低→芯片被选中。');
+Q('I/O基础','BHE=0,A₀=0时执行什么操作？',['偶地址读写字(16位)','奇地址读写高字节','偶地址读写低字节','无效操作'],0,'两个都低=16位数据总线全部有效→偶地址读写一个字。');
+Q('I/O基础','BHE=0,A₀=1时执行什么操作？',['偶地址读写字','奇地址读写高字节','偶地址读写低字节','无效操作'],1,'BHE=0(高字节有效),A₀=1(奇地址)→仅D₁₅~D₈有效。');
+Q('I/O基础','BHE=1,A₀=0时执行什么操作？',['偶地址读写字','奇地址读写高字节','偶地址读写低字节','无效操作'],2,'BHE=1(高字节禁止),A₀=0(偶地址)→仅D₇~D₀有效。');
+Q('I/O基础','片选信号CS的作用？',['提供时钟','选中特定接口芯片通信','复位芯片','供电'],1,'CS低有效。CS=0芯片被选中可响应CPU读写；CS=1时数据总线高阻态。');
+Q('I/O基础','8086读/写信号分别什么电平有效？',['RD高有效WR低有效','RD低有效WR高有效','都是高有效','都是低有效'],3,'RD(读)和WR(写)都是低电平有效(信号上有横线表示)。');
+Q('I/O基础','地址译码中高位和低位地址线分别用于什么？',['都用译码','高位接译码器产CS低位接芯片内部寄存器选择','低位移码','不分工'],1,'高位(如A₁₅~A₃)接译码器→CS；低位(如A₁A₀)接芯片寄存器选择。');
+Q('I/O基础','I/O读/写脉冲如何产生？',['CS+RD/WR','CS+M/IO+RD/WR','CS+数据总线','只要CS'],1,'IORD=CS·M/IO·RD，IOWR=CS·M/IO·WR。确保只在I/O周期且该芯片被选中。');
+Q('I/O基础','总线三态指哪三种状态？',['高低中间','0,1,高阻(浮空)','0,1,不确定','通,断,半通'],1,'三态输出：0(低),1(高),高阻态(Hi-Z相当于断开)。CS无效时芯片输出高阻。');
+Q('I/O基础','地址译码全译码和部分译码区别？',['全译码节省芯片','全译码每个端口唯一地址无重叠','全译码更简单','全译码更快'],1,'全译码：所有高位地址线参与译码→唯一地址。部分译码：有些线不参与→地址重叠但电路简单。');
+Q('I/O基础','8086用的是M/IO还是IO/M？',['两者一样','8086用M/IO，8088用IO/M','都用IO/M','都用M/IO'],1,'8086用M/IO(高=存储器低=I/O)，8088用IO/M(高=I/O低=存储器)，两者恰好相反！');
+Q('I/O基础','DEN信号的作用？',['启动地址锁存','使能数据总线收发器(8286/74LS245)','选择I/O还是存储器','产生中断'],1,'DEN=Data Enable：控制双向数据总线驱动器使能。数据有效时DEN=0。');
+Q('I/O基础','DT/R信号的作用？',['决定数据传输方向','启动DMA','系统复位','时钟分频'],0,'DT/R=1→CPU发送(写)；DT/R=0→CPU接收(读)。控制收发器方向。');
+Q('I/O基础','READY信号的作用？',['芯片就绪','插入等待周期(Tw)与慢速设备同步','启动I/O操作','复位'],1,'READY=0时CPU在T₃后插入Tw，直到READY=1。用于速度匹配。');
+Q('I/O基础','总线竞争(Bus Contention)是什么？',['多设备争抢总线','总线速度太慢','数据出错','地址译码失败'],0,'两个以上设备同时驱动同一总线→电平冲突甚至损坏器件。通过三态门和片选避免。');
+Q('I/O基础','独立编址I/O指令数据必须经过哪个寄存器？',['BX或CX','AL或AX','DX或SI','CL或CH'],1,'I/O数据必须经AL(8位)或AX(16位)。不能用BX/CX/DX做数据寄存器。');
+Q('I/O基础','CS通常什么电平有效？',['高电平','低电平','上升沿','下降沿'],1,'大多数接口芯片CS是低电平有效(上面有横线)。CS=0被选中。');
+
+// 8255A
+Q('8255A','8255A有几个8位数据端口？',['2个','3个','4个','1个'],1,'3个数据口(PA/PB/PC)+1个控制寄存器(只写)。由A₁A₀选通。');
+Q('8255A','PC口在方式1下的特殊作用？',['数据输入/输出','作为握手信号线','作为地址线','完全禁用'],1,'方式1(选通方式)下PC口自动变成专用握手信号。A口输出：PC₇=OBF,PC₆=ACK,PC₃=INTR。');
+Q('8255A','A口方式1输出OBF信号在哪个引脚？',['PC₃','PC₆','PC₇','PC₄'],2,'A口方式1输出握手：PC₇=OBF_A,PC₆=ACK_A,PC₃=INTR_A。口诀"PA输出三件套PC₇/PC₆/PC₃"。');
+Q('8255A','PB口方式1输出OBF信号在哪个引脚？',['PC₀','PC₁','PC₂','PC₇'],1,'B口方式1输出握手：PC₁=OBF_B,PC₂=ACK_B,PC₀=INTR_B。');
+Q('8255A','A口方式1输入STB信号在哪个引脚？',['PC₃','PC₄','PC₅','PC₆'],1,'A口方式1输入握手：PC₄=STB_A,PC₅=IBF_A,PC₃=INTR_A。');
+Q('8255A','哪种工作方式没有握手信号？',['方式0','方式1','方式2','都有握手信号'],0,'方式0(基本输入/输出)无握手。方式1有握手，方式2仅A口支持(双向带握手)。');
+Q('8255A','方式选择控制字D₇必须是？',['0','1','任意','取决于工作方式'],1,'D₇=1→方式选择字。D₇=0→PC口置位/复位命令。这是8255内部区分的唯一标志。');
+Q('8255A','控制字80H对应什么配置？',['全输出(方式0)','A口方式1输出','A口方式0输入','全输入'],0,'80H=10000000B→全方式0全输出。最简单的配置。');
+Q('8255A','A8H常用于什么场景？',['全输入/输出','甲乙机通信(甲机发送方)','LED显示','键盘扫描'],1,'A8H=10101000B→A口方式1输出,B口方式0输出。甲机发送方标准配置。');
+Q('8255A','A口工作方式由哪两位决定？',['D₇D₆','D₆D₅','D₄D₃','D₂D₁'],1,'D₆D₅决定A口方式：00=方式0,01=方式1,1x=方式2。D₂决定B口方式。');
+Q('8255A','控制字中方向位0和1分别表示？',['0=输入1=输出','0=输出1=输入','0=双向1=单向','0=禁止1=允许'],1,'方向位：0=输出(Output)，1=输入(Input)。口诀"0出1入"。');
+Q('8255A','控制字写入哪个端口？',['PA口','PB口','控制寄存器(A₁A₀=11)','任意数据口'],2,'控制字必须写控制寄存器A₁A₀=11。基址+3=控制口地址。');
+Q('8255A','甲机A口方式1输出应如何查询发送就绪？',['TEST AL,80H,JNZ等待','TEST AL,80H,JZ等待','读PA口','直接写不需查询'],0,'读PC口→TEST AL,80H(测试PC₇=OBF)→JNZ WAIT。OBF=1=缓冲器满要等，OBF=0=就绪可写。');
+Q('8255A','方式2(双向总线)只能在哪个口？',['A口','B口','C口','所有口'],0,'方式2仅A口支持，占用PC₃~PC₇。B口只能用方式0或方式1。');
+Q('8255A','C口置位/复位控制字D₇须为？',['1','0','任意','取决于要设置的位'],1,'D₇=0→C口置位/复位字(区别于方式字D₇=1)。');
+Q('8255A','欲将PC₃置1控制字应为？',['07H','06H','87H','03H'],0,'D₇=0,D₃D₂D₁=011(PC₃),D₀=1(置位)→00000111B=07H。');
+Q('8255A','控制字B0H对应什么配置？',['A口方式1输出','A口方式1输入','A口方式2','全输出'],1,'B0H=10110000B→A口方式1输入,B口方式0。');
+Q('8255A','8255A复位后端口被初始化为什么状态？',['全部输出低','全部输入(高阻态)','全部输出高','随机状态'],1,'复位(RESET=高)后所有端口自动配置为输入模式(高阻)，控制寄存器清零。');
+Q('8255A','方式1输出ACK信号(PC₆或PC₂)的作用？',['启动输出','外设收到数据后的确认信号','请求中断','复位端口'],1,'外设读数据后发ACK低脉冲→8255收到后OBF恢复高，INTE=1时触发INTR。');
+Q('8255A','方式1输入收到STB后8255做什么？',['直接输出','锁存数据到输入缓冲器置IBF=1','什么都不做','复位'],1,'外设发STB=0→8255将PA数据锁存到输入缓冲器→IBF自动变1→CPU检测IBF=1后读取。');
+Q('8255A','控制字83H对应什么？',['A口输出B口输出','A口输出B口输入','全输入','全输出'],1,'83H→A口方式0输出,B口方式0输入,C口高输出低输入。');
+Q('8255A','PC口置位/复位D₃D₂D₁=101选哪一位？',['PC₄','PC₅','PC₆','PC₇'],1,'D₃D₂D₁=101(B)=5(十进制)→PC₅。');
+Q('8255A','B口可否工作在方式1？',['不可以','可以支持方式0和1但不支持方式2','支持全部三种','只支持方式2'],1,'B口支持方式0和方式1。方式2仅A口。A口方式2时B口只能用方式0。');
+Q('8255A','A口方式2占用了PC哪几位？',['PC₀~PC₃','PC₃~PC₇','PC₀~PC₂','全部8位'],1,'A口方式2占用PC₃~PC₇：输出握手PC₇/PC₆，输入握手PC₅/PC₄，INTR=PC₃。');
+Q('8255A','控制口是只写还是可读？',['可读可写','只写不能读出','只读不能写','取决于方式'],1,'控制寄存器是只写(Write-Only)的，不能读出当前控制字。');
+Q('8255A','方式0无条件传送特点？',['需检查状态','先读状态口满足条件再传','直接IN/OUT不需要等待','只能用中断'],2,'无条件传送=假设外设始终就绪，CPU随时可直接读写。对应8255方式0。');
+
+// 8253
+Q('8253','8253内部有几个独立计数器？',['1个','2个','3个','4个'],2,'3个独立16位计数器，每个有CLK/GATE/OUT三个引脚。');
+Q('8253','每个计数器多少位？',['8位','16位','24位','32位'],1,'16位，最大计数值65535(FFFFH)。写初值时(选先低后高)先低字节再高字节。');
+Q('8253','方式3输出什么波形？',['窄负脉冲','方波','连续高电平','锯齿波'],1,'方式3=方波发生器：偶数N→50%对称方波；奇数N→高比低多一个时钟周期。');
+Q('8253','方式2输出什么？',['方波','锯齿波','每N个脉冲输出一个负脉冲(分频器)','连续高电平'],2,'方式2=速率发生器/分频器：持续计数，计到1时输出一个负脉冲，自动重装循环。');
+Q('8253','方式2和方式3的区别？',['没有区别','方式2窄脉冲方式3方波','方式2方波方式3窄脉冲','方式2不重装方式3重装'],1,'方式2高(N-1)低(1)=窄脉冲；方式3高低各半=方波。两者都自动重装。');
+Q('8253','GATE信号的作用？',['提供时钟','门控信号-GATE=1允许计数','复位信号','输出使能'],1,'GATE=1允许计数，GATE=0暂停。方式0/2/3/4电平控制；方式1/5上升沿触发。');
+Q('8253','控制字选计数器的位是哪两位？',['D₁D₀','D₃D₂','D₅D₄','D₇D₆'],3,'D₇D₆(SC)：00=计0,01=计1,10=计2,11=锁存读(不用于初始化)。');
+Q('8253','控制字36H的含义？',['计0只低方式3','计1先低后高方式3','计0先低后高方式3二进制','计0先低后高方式2'],2,'36H=00110110B→计0,先低后高,方式3方波,二进制。最常用配置。');
+Q('8253','控制字76H选哪个计数器？',['计0','计1','计2','无效'],1,'76H=01110110B→D₇D₆=01→计1。');
+Q('8253','2MHz输入需输出1KHz，计数初值N=?',['500','1000','2000','20000'],2,'N=f_CLK÷f_OUT=2000000÷1000=2000=07D0H。低字节D0H,高字节07H。');
+Q('8253','产生1KHz方波应选哪种方式？',['方式0','方式1','方式2','方式3'],3,'方波→方式3(方波发生器)。方式2产生窄脉冲不能产生方波。');
+Q('8253','RW=11(先低后高)正确写入顺序？',['先高后低','先低后高','只低字节','只高字节'],1,'顺序绝对不能颠倒！因为8253内部状态机按此顺序接收。');
+Q('8253','控制字34H的含义？',['计0先低后高方式3','计0先低后高方式2','计0只低方式3','计1先低后高方式2'],1,'34H=00110100B→计0,先低后高,方式2分频,二进制。36H则是方式3。');
+Q('8253','为8251提供波特率时钟是8253的什么应用？',['方波发生器','分频器','单稳触发','计数器'],1,'8253将高频时钟分频成低频供给8251→分频器应用。可用方式2或方式3。');
+Q('8253','PC/XT系统8253端口地址？',['20H~23H','40H~43H','60H~63H','80H~83H'],1,'计0=40H,计1=41H,计2=42H,控制口=43H。');
+Q('8253','BCD计数(D₀=1)与二进制(D₀=0)的区别？',['BCD更快','BCD最大9999二进制最大65535','BCD只用方式0','没有区别'],1,'D₀=0十六进制65535；D₀=1十进制9999。考试大多考二进制。');
+Q('8253','方式0的工作特点？',['自动重装循环','计到0后OUT变高停止计数','输出方波','GATE触发'],1,'方式0一次性计数：OUT初始低→计到0→OUT变高停止。需软件重写初值。');
+Q('8253','8253每个计数器内部有几个寄存器？',['1个','2个(初值+计数)','3个','4个'],1,'初值寄存器(CR)+计数执行单元(CE)+输出锁存器(OL)。');
+Q('8253','方式0和方式4区别？',['方式0 OUT初始低方式4 OUT初始高','方式0重装方式4不','没有区别','方式0方波方式4脉冲'],0,'OUT初始不同：方式0初始低→计数中低→0后变高；方式4初始高→0后发负脉冲→恢复高。');
+Q('8253','锁存读命令有什么用？',['不需要','不停止计数的同时读取当前值','复位计数器','改变工作方式'],1,'写控制字SC=11→读对应计数器获取当前CE值。不中断计数方便监控。');
+Q('8253','方式3 N=4(偶数)高低电平各多少时钟？',['各2个','高3低1','高1低3','不确定'],0,'偶数N：高低电平各N/2=2个时钟周期，精确50%占空比。');
+Q('8253','方式3 N=5(奇数)高低电平各多少？',['高3低2','高2低3','各2.5','不可预测'],0,'奇数N：高=(N+1)/2=3，低=(N-1)/2=2。');
+Q('8253','方式1(可编程单稳)触发方式？',['电平触发','上升沿触发(GATE 0→1)','下降沿触发','任意'],1,'方式1：GATE上升沿触发→OUT变低→计数→0后OUT恢复高。单次不重装。');
+Q('8253','方式5(硬件触发选通)触发方式？',['电平触发','GATE上升沿触发','写入初值触发','不需要触发'],1,'方式5：每次GATE上升沿装载初值→计数→0时输出负脉冲。可多次触发。');
+Q('8253','2MHz时钟产生周期1ms方波N=?',['500','1000','2000','4000'],2,'周期1ms→频率1KHz。N=2MHz/1KHz=2000=07D0H。');
+
+// 8251A
+Q('8251A','8251A是什么类型接口芯片？',['并行通信接口','串行通信接口','定时/计数接口','模数转换接口'],1,'8251A是可编程串行通信接口(USART)，支持同步和异步通信。考试主要考异步。');
+Q('8251A','初始化时为什么连写三个00H？',['清除数据缓冲器','确保8251进入方式字等待状态','测试连接','错误操作'],1,'上电时内部状态机可能未知，连写三个00H强制进入"等待方式字"状态。');
+Q('8251A','上电初始化正确顺序？',['方式字→命令字→复位','复位(3个00H)→内部复位40H→方式字→命令字','命令字→方式字→复位','复位→命令字→方式字'],1,'顺序绝对不能错！8251通过内部状态机区分方式字和命令字。');
+Q('8251A','8251如何区分写入的是方式字还是命令字？',['数据高低位','内部状态机：复位后第一个非00H=方式字之后=命令字','不同端口','无法区分由程序员保证'],1,'复位后→等第一个非00H字节=方式字→之后都=命令字。改方式字需先发40H。');
+Q('8251A','异步模式因子×16,8数据位,1停止位,无校验方式字？',['4EH','5EH','4FH','3EH'],0,'D₇D₆=01(1停止),D₅=0(无校验),D₄=0,D₃D₂=11(8数据),D₁D₀=10(×16)→4EH。考试最高频！');
+Q('8251A','方式字D₁D₀决定什么？',['停止位数量','数据位长度','波特率因子','校验方式'],2,'D₁D₀：00=同步,01=×1,10=×16(最常用),11=×64。');
+Q('8251A','命令字11H含义？',['仅接收允许','仅发送允许','允许发送+错误复位','内部复位'],2,'11H=00010001B→D₀=1(TxEN发),D₄=1(ER错误复位)。发送方常用。');
+Q('8251A','内部复位命令值？',['00H','40H','80H','FFH'],1,'40H=01000000B(D₆=IR=1)→8251重回"等待方式字"状态。');
+Q('8251A','状态字TxRDY是第几位？',['D₀','D₁','D₂','D₇'],0,'TxRDY=发送就绪D₀(最低位)，RxRDY=接收就绪D₁。口诀"发低收高"！');
+Q('8251A','查询能否发送应用什么掩码？',['TEST AL,02H','TEST AL,01H','TEST AL,80H','TEST AL,40H'],1,'TxRDY=D₀→TEST AL,01H。ZF=0(可发)ZF=1(等待)。');
+Q('8251A','查询是否有接收数据应用什么掩码？',['TEST AL,01H','TEST AL,02H','TEST AL,04H','TEST AL,80H'],1,'RxRDY=D₁→TEST AL,02H。');
+Q('8251A','检测帧错/溢出/奇偶错应用什么掩码？',['TEST AL,01H','TEST AL,02H','TEST AL,38H','TEST AL,07H'],2,'38H=00111000B→同时检测D₅(FE)/D₄(OE)/D₃(PE)。主循环口诀"38-02-01"。');
+Q('8251A','异步串行一帧不包含什么？',['起始位','数据位','地址位','停止位'],2,'异步帧：起始位(1)+数据位(5-8)+可选校验位+停止位(1/1.5/2)。无地址位。');
+Q('8251A','波特率因子×16含义？',['时钟=波特率','时钟=波特率×16','时钟=波特率÷16','时钟=16Hz'],1,'8251收发时钟频率=波特率×16。内部用16倍采样精确定位每数据位中心点。');
+Q('8251A','发送45个字节CX应设多少？',['45','2DH','45或2DH都行','需换算'],2,'2DH=45(十进制)。汇编中MOV CX,2DH或MOV CX,45都可以。');
+Q('8251A','发送数据前必须先做什么？',['写命令字','读状态字检查TxRDY','写方式字','复位8251'],1,'必须先读状态字TEST AL,01H确认TxRDY=1才能写数据。');
+Q('8251A','TxRDY=1表示什么？',['发送缓冲器满','发送缓冲器空可写新数据','接收缓冲器有数据','发送器工作'],1,'TxRDY=1→发送缓冲器空→CPU可写下一个待发送字节。');
+Q('8251A','TxEMPTY(D₂)和TxRDY(D₀)不同？',['没有不同','TxRDY=缓冲器空TxEMPTY=移位寄存器也空','相反','它们相同'],1,'TxEMPTY更"深"一级：移位寄存器也空了=所有数据真正串行发送完毕。');
+Q('8251A','同步和异步最主要区别？',['波特率不同','同步无起始位和停止位','同步不需时钟','异步只能单工'],1,'同步无起止位数据连续传输，共同时钟保持同步。异步每字节有起始+停止位包裹。');
+Q('8251A','接收数据未被CPU读取新数据又到？',['自动覆盖','置OE=1溢出错','丢弃新字节','正常接收'],1,'OE=D₄=1→接收缓冲器数据未读新数据就到→溢出。CPU需读状态字检测处理。');
+Q('8251A','停止位不是高电平会设置什么错误？',['PE','OE','FE(帧错误)','无错误'],2,'停止位必须高电平(1)。检测到0→FE=D₅=1→帧格式破坏(噪声或波特率不匹配)。');
+Q('8251A','8数据位1停止奇校验一帧共多少位？',['9位','10位','11位','12位'],2,'起始(1)+数据(8)+奇校验(1)+停止(1)=11位。无校验是10位。');
+
+// DAC0832
+Q('DAC0832','DAC0832是几位的D/A转换器？',['4位','8位','12位','16位'],1,'8位分辨率，可输出256(0~255)个不同模拟电压。');
+Q('DAC0832','输出电压公式？',['Vout=Vref×D/256','Vout=-Vref×D/256','Vout=Vref×D/255','Vout=-Vref×D/255'],1,'Vout=-Vref×(D/256)。负号来自运放反相连接。Vref=+5V时输出约0~-5V。');
+Q('DAC0832','Vref=+5V写00H输出电压？',['-5V','0V','+5V','-2.5V'],1,'Vout=-5V×0/256=0V。');
+Q('DAC0832','Vref=+5V写FFH输出电压？',['-5V','0V','约-4.98V','+5V'],2,'Vout=-5V×255/256≈-4.98V≈-5V。');
+Q('DAC0832','Vref=+5V输出-1V数字量？',['33H','66H','99H','CDH'],0,'D=|Vout|×256/Vref=1×256/5=51.2≈51=33H。');
+Q('DAC0832','Vref=+5V输出-2V数字量十六进制？',['33H','66H','99H','9AH'],1,'D=2×256/5=102.4≈102=66H。');
+Q('DAC0832','Vref=+5V输出-3V数字量十六进制？',['33H','66H','99H','9AH'],3,'D=3×256/5=153.6≈154=9AH。注意9AH=154不是99H(153)。');
+Q('DAC0832','AL从00H递增到FFH如何循环？',['用CMP和JNZ','AL自然溢出FFH+1=00H','必须用JMP跳回','需要LOOP'],1,'INC AL使AL从00H→...→FFH→FFH+1=100H→低8位=00H自然溢出回0。永不停歇锯齿波。');
+Q('DAC0832','锯齿波和阶梯波区别？',['没有区别','锯齿波连续递增阶梯波分级跳变','锯齿波频率更高','阶梯波是正弦波'],1,'锯齿波：AL每次+1线性递增。阶梯波：固定几个电压值每级保持一段延时。');
+Q('DAC0832','DAC0832直通方式需要哪些条件？',['CS=0,ILE=1,WR1=WR2=XFER=0','CS=1,ILE=0','只要CS=0','全部高电平'],0,'直通方式：CS=0,ILE=1,WR1=WR2=XFER=0。写入数据立即反映到输出。');
+Q('DAC0832','DI₇~DI₀哪是最高位？',['DI₀(LSB)','DI₇(MSB)','都是中间位','DI₃'],1,'DI₇是MSB(最高位)对输出影响最大(128/256×Vref)；DI₀是LSB影响最小(1/256×Vref)。');
+Q('DAC0832','分辨率(最小输出电压变化)？',['Vref','Vref/128','Vref/256','Vref/512'],2,'8位=256级，最小变化量=Vref/256。Vref=5V→约19.5mV。');
+Q('DAC0832','双缓冲结构作用？',['没有用途','输出当前值同时准备下一值','提高速度','降低功耗'],1,'输入寄存器准备下一值→DAC寄存器保持当前输出→XFER脉冲更新→平滑无缝切换。');
+Q('DAC0832','有几种工作方式？',['1种','2种','3种','4种'],2,'三种：①直通②单缓冲③双缓冲。');
+Q('DAC0832','VREF接-5.12V输出+2.56V写什么？',['80H','40H','00H','FFH'],0,'D=Vout×256/(-VREF)=2.56×256/5.12=128=80H。VREF为负时输出为正。');
+Q('DAC0832','阶梯波0→-1→-2→-3V需哪些数字量？',['00H,33H,66H,99H','00H,33H,66H,9AH','FFH,CC,99,66','任意'],0,'Vref=+5V:0V→00H,-1V→33H(51),-2V→66H(102),-3V→99H(153)。');
+
+// ADC0809
+Q('ADC0809','ADC0809几位的A/D？几个通道？',['8位4通道','8位8通道','12位8通道','10位8通道'],1,'8位分辨率8个模拟输入通道(IN₀~IN₇)，通过A/B/C选择。');
+Q('ADC0809','选IN₀通道ABC应如何设？',['A=1,B=0,C=0','A=0,B=0,C=0','A=0,B=1,C=0','A=1,B=1,C=1'],1,'A/B/C=000→IN₀,001→IN₁,...,111→IN₇。A最低位C最高位。');
+Q('ADC0809','START引脚作用？',['启动A/D转换(正脉冲)','停止转换','输出使能','选择通道'],0,'START正脉冲启动转换。通常与ALE连在一起通过写端口同时锁存通道并启动。');
+Q('ADC0809','EOC引脚含义？',['启动转换','输出使能','转换结束信号(=1完成)','通道选择'],2,'EOC=0正在转换；EOC=1转换完成CPU可读。查询方式检测EOC位。');
+Q('ADC0809','OE引脚作用？',['启动转换','输出使能(=1数据输出到总线)','转换结束','选择通道'],1,'OE=1时转换结果送出到数据总线供CPU读取。OE通常由读脉冲(CS+IORD)产生。');
+Q('ADC0809','数据采集正确四步流程？',['选通道→读→启动→等待','选通道→启动→等EOC→读数据','启动→选→读→等','读→选→启动→等'],1,'①选通道(ABC+ALE)②启动(START)③等EOC=1④读数据(OE=1)。');
+Q('ADC0809','EOC通常怎么接来查询？',['接8086 INTR','接输入端口(如8255)供查询','接DAC0832','不需接'],1,'EOC接到可查询的输入端(如8255某位)，CPU用IN读该端口TEST检测。');
+Q('ADC0809','ALE引脚作用？',['启动转换','地址锁存使能(锁存ABC通道)','输出使能','复位'],1,'ALE高脉冲将ABC通道选择锁存到内部寄存器。通常与START同时触发。');
+Q('ADC0809','采用什么A/D转换方式？',['逐次逼近型(SAR)','双积分型','Flash型','Σ-Δ型'],0,'8位逐次逼近型(SAR)。速度适中(约100μs)精度好。');
+Q('ADC0809','转换时间大约？',['约1μs','约100μs','约1ms','约10ms'],1,'典型约100μs(时钟640KHz时)。比DAC0832(约1μs)慢得多。');
+Q('ADC0809','VREF+和VREF-通常怎么接？',['+5V和0V','0V和+5V','都+5V','不需要接'],0,'VREF+=+5V(上限),VREF-=0V(下限)。0V→00H,5V→FFH。');
+Q('ADC0809','输入2.5VVREF+=5V输出数字量？',['00H','40H','80H','FFH'],2,'D=Vin×256/(VREF+-VREF-)=2.5×256/5=128=80H。量程中点→输出中点。');
+Q('ADC0809','选IN₅通道CBA应为？',['101','001','100','110'],0,'CBA=101(二进制5)→IN₅。');
+Q('ADC0809','8路可同时转换吗？',['可以','不能一次只能一路','前4路可以','取决于时钟'],1,'内部只有一个A/D转换核心，8路通过MUX轮流切换。');
+Q('ADC0809','EOC=0时表示转换完成对吗？',['正确','错误EOC=1才表示完成','取决于VREF','查询方式'],1,'EOC=0正在转换；EOC=1完成。程序应检测EOC=1！');
+
+// 8259A
+Q('8259A','8259A主要作用？',['定时/计数','并行数据传送','管理和优先排序多个中断源','模数转换'],2,'8259A可编程中断控制器(PIC)：管理8个中断(可级联到64)，按优先级调度。');
+Q('8259A','ICW₁和ICW₂哪个必须写？',['只有ICW₁','只有ICW₂','两个都必须写','都不需要'],2,'ICW₁(触发方式/单片级联)和ICW₂(中断类型号高5位)必须写。');
+Q('8259A','ICW₂设置什么？',['触发方式','中断类型号高5位','主从连接关系','中断结束方式'],1,'ICW₂设中断类型号高5位(T₇~T₃)，低3位由IR编号自动填入。');
+Q('8259A','中断向量表位于内存哪？',['10000H~1FFFFH','00000H~003FFH','F0000H~FFFFFH','01000H~01FFFH'],1,'00000H~003FFH共1KB。每个中断向量占4字节(段:偏移)，共256个。');
+Q('8259A','中断类型号×4得到什么？',['中断优先级','中断向量在向量表中的偏移地址','ISR入口地址','ICW₁的值'],1,'类型号×4=向量表起始地址。如类型08H→地址20H。');
+Q('8259A','可管理多少个硬件中断源(单片)？',['4个','8个','16个','64个'],1,'单片管理8个(IR₀~IR₇)。1主+8从可扩展至64个。');
+Q('8259A','默认优先级顺序？',['IR₇最高IR₀最低','IR₀最高IR₇最低','所有同级','软件设定'],1,'默认固定优先级：IR₀最高→IR₇最低。可通过OCW₂实现循环优先级。');
+Q('8259A','自动EOI和非自动EOI区别？',['没有区别','AEOI自动清ISR非AEOI需程序发EOI','AEOI更快','AEOI只用于级联'],1,'AEOI：CPU第二个INTA脉冲自动清ISR。非AEOI：ISR中必须发EOI命令。考试考非AEOI。');
+Q('8259A','IRR/ISR/IMR分别是什么？',['都是屏蔽','IRR=请求ISR=正服务IMR=屏蔽','都是状态','没有区别'],1,'IRR：请求寄存器；ISR：服务中寄存器；IMR=OCW₁：屏蔽寄存器。');
+
+// RS-232C
+Q('RS-232C','RS-232C逻辑1(MARK)电平范围？',['0V~+5V','-3V~-15V','+3V~+15V','-5V~0V'],1,'逻辑1(MARK)=-3V~-15V(典型-12V)。RS-232C是负逻辑！空闲=逻辑1=负电压。');
+Q('RS-232C','RS-232C逻辑0(SPACE)电平范围？',['0V~+5V','-3V~-15V','+3V~+15V','-5V~0V'],2,'逻辑0(SPACE)=+3V~+15V(典型+12V)。与TTL的0V=0正好相反。');
+Q('RS-232C','采用±12V不采用TTL的原因？',['降低成本','提高抗干扰能力和传输距离','兼容USB','电路简单'],1,'±12V大范围→信噪比高；负逻辑→断线时为负(空闲安全)；允许更长距离。');
+Q('RS-232C','TTL转RS-232C用哪些芯片？',['74LS138','MC1488(发)和MC1489(收)','8255A','ADC0809'],1,'MC1488：TTL→RS-232C电平；MC1489：RS-232C→TTL。串行通信必备。');
+Q('RS-232C','起始位什么电平？',['低电平(0)','高电平(1)','可高可低','随机'],0,'起始位=低电平(0)持续1个位时间。空闲高→高→低跳变=一帧开始。');
+Q('RS-232C','串行接口基本任务不包括？',['并串/串并转换','格式控制','错误检测','直接驱动步进电机'],3,'五大任务：并串转换、串并转换、格式控制、错误检测、波特率控制。不含驱动电机。');
+Q('RS-232C','3线RS-232C最简连接需哪三根？',['TxD,RxD,RTS','TxD,RxD,GND','TxD,GND,VCC','RxD,RTS,CTS'],1,'三线制：TxD(发)、RxD(收)、GND(地)。最小化全双工串行连接。');
+Q('RS-232C','DTE上TxD和RxD方向？',['都输出','都输入','TxD输出RxD输入','TxD输入RxD输出'],2,'DTE(如PC)：TxD发送出去，RxD接收进来。DCE(如Modem)方向相反。');
+Q('RS-232C','串行相比并行通信的优势？',['速度更快','线缆少成本低适合远距离','抗干扰差','编程简单'],1,'串行只需1-3根线适合长距离。并行线多成本高但速度快(适合短距)。');
+Q('RS-232C','最大传输距离？',['约1米','约15米','约100米','约1公里'],1,'RS-232C标准约15米(50英尺)。低波特率可更长。RS-485可达1200米。');
+Q('RS-232C','全双工/半双工/单工区别？',['没有区别','全双工=同时双向半=分时单向=单向','全双工最快','单工最安全'],1,'全双工同时双向(电话)，半双工双向但不能同时(对讲机)，单工单向(广播)。');
+Q('RS-232C','波特率允许误差？',['不能有误差','约2-3%','约10%','约50%'],1,'允许约2-3%。异步每帧重新同步(起始位下降沿)误差不会跨帧累积。');
+
+// 设计综合
+Q('设计综合','8255甲乙机甲机A口应配置？',['方式0输入','方式1输出','方式1输入','方式2双向'],1,'甲机(发送方)A口方式1输出带OBF/ACK握手；乙机A口方式0输入。');
+Q('设计综合','甲机查询OBF(PC₇)正确逻辑？',['OBF=1可发','OBF=0可发(乙机取走了)','OBF不影响','需要ACK'],1,'OBF=0→缓冲器空→乙机已取走→可写下一字节。IN PC口→TEST 80H→JNZ WAIT。');
+Q('设计综合','8251甲机TxD如何接乙机？',['TxD接TxD','TxD接RxD(交叉)','TxD接GND','不需接'],1,'甲机TxD→乙机RxD交叉连接。同理乙机TxD→甲机RxD。地线直连。');
+Q('设计综合','甲乙机串行通信精确时钟通常用什么产生？',['8086 CLK直接提供','8253分频产生','外接晶振直接','电源取'],1,'通常用8253分频。如9216000Hz→8253分频→4800×16=76800Hz→8251 TxC/RxC。');
+Q('设计综合','DAC0832锯齿波AL从0到FFH后？',['CMP判断后JMP','自然溢出回00H','重置为0','停止输出'],1,'利用8位溢出：INC AL→FFH+1=100H→低8位=00H自然回0。最简洁实现。');
+Q('设计综合','8086延时子程序通常怎么实现？',['INT 21H','NOP循环(MOV CX+LOOP)','HLT指令','BIOS延时'],1,'设置CX大值(如FFFFH)用LOOP递减→纯软件延时。插入NOP可更精确。');
+Q('设计综合','完整接口程序至少包含哪些？',['只有收发代码','初始化芯片+查询状态+数据传送','只有初始化','只有数据传送'],1,'完整=①初始化(控制字)②查询/等待(状态位)③数据传送(IN/OUT)④循环控制。');
+Q('设计综合','A8H对应什么配置？',['全输出','A口方式1输出B口方式0输出','A口方式0输入','全输入'],1,'0A8H→A口方式1输出B口方式0输出。甲机发送方标准配置。');
+Q('设计综合','DELAY中为何PUSH CX/POP CX？',['美观','保护主程序CX不被LOOP破坏','延时需要','不是必须'],1,'主程序CX用于循环计数DELAY也需要CX→入栈保护→出栈恢复。汇编基本习惯。');
+Q('设计综合','无条件传送意味什么？',['随便写','不需检查状态位直接IN/OUT','需方式1','必须用中断'],1,'无条件传送=假设外设始终就绪→8255方式0→不需查询握手信号。');
+Q('设计综合','MASM编译.asm生成什么？',['.exe','.obj','.com','.asm'],1,'MASM→.obj(目标文件地址未解析)。LINK→.exe(地址已解析)。');
+Q('设计综合','Proteus仿真8086加载什么文件？',['必须.com','必须.exe','两种都可以','必须.bin'],2,'Proteus仿真8086通常加载.exe(经MASM+LINK生成)。.com用于更简单程序。');
+
+// 高频易错
+Q('易错陷阱','以下哪条指令合法？',['MOV CS,AX','OUT 300H,AL','MOV [BX],[SI]','MOV AL,[BX]'],3,'MOV AL,[BX]合法。CS不能做目的；300H>FFH须MOV DX,300H；不能两内存。');
+Q('易错陷阱','OUT 50H,AL合法吗？',['合法50H≤FFH','不合法必须用DX','合法但数据出错','只实模式'],0,'合法！端口≤FFH可直接写。但OUT不能直接写立即数作为数据源。');
+Q('易错陷阱','物理地址段地址×16在十六进制等价位？',['×10(不是×16！)','后面加一个0H(左移4位)','直接加','需查表'],1,'段地址×16=段地址×10H=后面加0H(左移4位)。口诀"段地址后加0偏移往上摞"。');
+Q('易错陷阱','8255控制字D₇=0表示？',['方式选择字','C口置位/复位字','无效字','全输入'],1,'D₇=0→C口置位/复位字(设某位置1或0)。D₇=1→方式选择字。');
+Q('易错陷阱','N=2000(>FFH)8253控制字RW应设？',['00','01','10','11'],3,'>FFH需两个字节→RW=11(先低后高)。N≤FFH可用RW=01节省一次。');
+Q('易错陷阱','发用01H收用02H若错用02H检测发送？',['程序正常','检测的是RxRDY非TxRDY逻辑错','编译出错','不会出错'],1,'TEST AL,02H检测RxRDY(D₁)不是TxRDY(D₀)。会导致在错误条件下发送。');
+Q('易错陷阱','8255方式1输出A口B口OBF分别在哪？',['都在PC₇','A→PC₇,B→PC₁','A→PC₁,B→PC₇','都在PC₃'],1,'A口OBF在PC₇，B口OBF在PC₁。A/B口引脚不同！');
+Q('易错陷阱','8255控制寄存器可以读出当前控制字吗？',['可以','控制寄存器只写不能读出','取决于方式','只在方式0'],1,'控制寄存器是只写(Write-Only)的。需知当前配置只能程序员自己保存副本。');
+Q('易错陷阱','8253方式2和方式3都会自动重装？',['对都会','不对只有方式3','不对只有方式2','两者都不会'],0,'方式2和方式3都自动重装(到0/1后自动载入)。方式0/1/4/5不能自动重装。');
+Q('易错陷阱','ADC0809 EOC=0表示转换完成？',['正确','错误EOC=1才完成','取决于VREF','查询方式'],1,'EOC=0正在转换EOC=1完成。程序应检测EOC=1。');
+Q('易错陷阱','DAC0832可输出正电压吗？',['可以调换VREF极性','不可以永远负','取决于ILE','单电源可以'],0,'可以！VREF=-5V→Vout=-(-5V)×D/256=+5V×D/256(正输出)。');
+Q('易错陷阱','8251内部复位40H和3次00H可互换？',['可以','不可以40H写在3次00H之后','不可以3次00H写在40H之后','随便用'],1,'顺序不能变：①3次00H(强制入方式字等待)②40H(内部复位)。');
+Q('易错陷阱','甲机TEST 80H后JZ WAIT在等什么？',['等OBF=0(乙机取走)','等OBF=1(数据已发出)','等ACK','等INTR'],0,'JZ=ZF=1时跳转。OBF=0→ZF=1→跳出(可写)。若错写JNZ则在OBF=1时就跳出！');
+Q('易错陷阱','8255 vs 8253控制字D₇区别？',['没有区别','8255:D₇=1方式/D₇=0位操作 8253:D₇D₆选计数器','8253:D₇=1方式字','都是选通道'],1,'芯片不同控制字含义完全不同。8255用D₇区分；8253用D₇D₆选计数器。');
+Q('易错陷阱','8251 TxRDY和8255 OBF异同？',['完全相同','都是"可发送"但TxRDY=1有效OBF=0有效','TxRDY引脚OBF寄存器','完全不同'],1,'本质相似但有效电平相反：TxRDY=1可发；OBF=0可发。一正一反！');
+Q('易错陷阱','8253锁存读RW=00配合SC=11含义？',['只写低字节','只写高字节','锁存当前值供读出','非法操作'],2,'RW=00+SC=11→锁存读命令→读对应端口获取当前计数执行单元值。');
+Q('易错陷阱','8086 MOV AL,5和MOV AL,05H结果？',['一样','不一样','取决于上下文','无法比较'],0,'5(十进制)=05H都是00000101B。但MOV AL,10≠MOV AL,10H(10=0AH,10H=16)。');
+Q('易错陷阱','忘记初始化DS的后果？',['正常运行','访问内存读到错误位置','编译器报错','速度变慢'],1,'忘记MOV AX,DATA→MOV DS,AX→DS=PSP值→所有[变量名]访问偏到错误位置。最常见仿真调试错误！');
+Q('易错陷阱','8086用M/IO还是IO/M？',['两者一样','8086用M/IO,8088用IO/M','都用IO/M','都用M/IO'],1,'8086用M/IO(高=存储器)；8088用IO/M(高=I/O)。考试注意芯片型号！');
+
+// 额外精选
+Q('8086汇编','NMI和INTR区别？',['没有','NMI不能被IF屏蔽INTR可以','NMI优先级低','INTR不需要8259A'],1,'NMI非屏蔽中断不可被CLI禁止(紧急事件用)。INTR可被CLI(IF=0)屏蔽。');
+Q('8086汇编','STI/CLI指令作用？',['设/清中断允许IF','启/停定时器','保存/恢复寄存器','跳转指令'],0,'STI设IF=1允许INTR中断；CLI清IF=0禁止INTR。NMI不受IF影响。');
+Q('8253','2MHz产生1KHz方波N=?',['500','1000','2000','4000'],2,'N=2000000÷1000=2000=07D0H。需RW=11(>FFH)。');
+Q('8253','系统1.19318MHz产生18.2Hz方式2N=?',['0(=65536)','11932','59659','32768'],0,'N=1193180÷18.2≈65536=0。16位写0=最大65536。PC系统定时器标准配置。');
+Q('8255A','方式1输入INTR何时变高？',['STB上升沿','STB上升沿后若IBF=1且INTE=1','CPU读取时','RB变低'],1,'外设发STB→数据锁存→IBF=1。STB上升沿后+IBF=1+INTE=1→INTR变高。');
+Q('8255A','A口方式1输出INTR何时变高？',['写入数据后','ACK上升沿后若INTE=1','OBF变低','任何时候'],1,'外设ACK取走数据→OBF恢复高→INTE=1→INTR变高→CPU中断写新数据。');
+Q('8255A','8255端口地址60H~63H控制口地址？',['60H','61H','62H','63H'],3,'A₁A₀=11→控制寄存器在基地址上加3=63H。');
+Q('8253','计数初值N=200RW应设？',['01(只低字节)','11(先低后高)','01或11都可','10(只高)'],0,'N=200≤FFH可用RW=01只低字节(节省一次OUT)。用11也可是低+高字节00H。');
+Q('8259A','OCW₁是什么？',['初始化命令字','中断屏蔽寄存器IMR','中断结束命令','查询命令'],1,'OCW₁=中断屏蔽字(IMR)。某位置1屏蔽对应IR。OCW₁=11111110B→仅IR₀不屏蔽。');
+Q('8086汇编','INT n指令自动执行哪些操作？',['直接跳转','FLAGS压栈→IF=TF=0→CS/IP压栈→从向量表取','只压栈CS/IP','只取向量表'],1,'INT n序列：①FLAGS压栈②TF=IF=0③CS压栈④IP压栈⑤0000:n×4取新IP和CS。');
+Q('8086汇编','INTR需什么条件？',['不需要','IF=1且当前指令完成','NMI已处理','需STI指令'],1,'每条指令结束时采样INTR：INTR=1+IF=1→中断响应周期。NMI不受IF影响。');
+Q('8086汇编','INT n软件中断和INTR硬件区别？',['没有','INT n不受IF限制INTR受','INT n更慢','INTR不需要8259A'],1,'INT n由程序触发不受IF影响(总是响应)；INTR由外设通过8259A请求需IF=1。');
+Q('8086汇编','SAR AL,1与SHR AL,1区别？',['没有','SAR保持符号位SHR最高位补0','SAR最低补1','SHR保持符号'],1,'SAR算术右移保持符号位(用于有符号÷2)；SHR逻辑右移最高位补0。');
+Q('8086汇编','ROL AL,1执行后？',['左移1最低补0','左移1最高移入最低(循环)','右移1','不变'],1,'ROL循环左移：最高位移出的同时移入最低位。与SHL(最低补0)不同。');
+Q('8086汇编','MUL BL(8位无符号乘法)结果在哪？',['AX中','BX中','DX:AX中','AL中'],0,'8位乘：AL×操作数→结果在AX(16位)。16位乘：AX×操作数→DX:AX(32位)。');
+Q('8086汇编','IMUL和MUL区别？',['没区别','IMUL有符号MUL无符号','IMUL更慢','IMUL结果更大'],1,'IMUL(有符号)和MUL(无符号)使用不同溢出判断。字节乘时结果解释可能完全不同。');
+Q('8086汇编','OFFSET BUF返回什么？',['BUF内容','BUF段地址','BUF偏移地址','BUF大小'],2,'OFFSET是汇编时运算符返回变量偏移地址(16位)编译时确定不是运行时计算。');
+Q('8086汇编','CWD指令作用？',['清除方向标志','将AX符号扩展到DX:AX','比较字数据','无条件跳转'],1,'CWD Convert Word to Doubleword：将AX符号位扩展到DX。16位有符号除法前必须执行。');
+Q('8086汇编','PSP长度？',['64字节','128字节','256字节','512字节'],2,'PSP=256字节(100H)位于程序最前面。DS和ES初始指向PSP起始地址。');
+Q('8086汇编','DAA指令用于什么？',['有符号加法后调整','无符号BCD加法后调整','BCD减法后调整','ASCII调整'],1,'DAA Decimal Adjust after Addition：对AL中加法结果BCD修正。需在ADD/ADC后立即用。');
+Q('8086汇编','LODSB等价于？',['MOV AL,[SI];INC SI或DEC SI','MOV [DI],AL;INC DI','MOVSB','STOSB'],0,'LODSB Load String Byte：①MOV AL,[SI]②SI自动±1(DF=0→+1)。常与STOSB配合。');
+Q('8086汇编','HLT执行后CPU状态？',['正常工作','暂停等外部中断或复位','关机','死循环'],1,'HLT使CPU暂停直到收到外部中断(INTR/NMI)或RESET。常用于等待中断省电。');
+Q('8086汇编','EQU和=伪指令区别？',['没区别','EQU不能重新定义=可以','EQU只定义常量','=定义变量'],1,'EQU一旦定义不能重赋值(类似const)。=可随时重新赋值。');
+Q('8086汇编','最大模式下锁存地址的芯片？',['74LS138','74LS373或8282','8255A','8253'],1,'8086地址/数据复用需要74LS373(8282)在ALE控制下锁存地址。');
+Q('8086汇编','最小和最大模式区别？',['没区别','最大支持协处理器多CPU MN/MX接地','最小更强大','最大不能用于PC'],1,'MN/MX=1→最小(单CPU)；MN/MX=0→最大(支持8087多CPU)需要8288总线控制器。');
+
+// 更多综合/细节
+Q('8086汇编','JCXZ指令跳转条件？',['CX=0','CX≠0','CF=0','ZF=0'],0,'JCXZ=Jump if CX Zero：CX=0时跳转。LOOP在CX≠0时跳转两者相反。');
+Q('8086汇编','PUSHF和POPF操作哪个寄存器？',['通用寄存器','段寄存器','标志寄存器FLAGS','指令指针IP'],2,'PUSHF压FLAGS入栈POPF弹出到FLAGS。用于保护和恢复标志位状态。');
+Q('I/O基础','DT/R决定什么？',['读/写方向','启动DMA','复位','时钟分频'],0,'DT/R=1→CPU发送(写)；DT/R=0→CPU接收(读)。控制总线驱动方向。');
+Q('I/O基础','8086时钟芯片是什么？',['74LS138','8284A','8255','8259'],1,'8086需8284A时钟发生器提供CLK。外接晶振内部三分频输出给8086。');
+Q('I/O基础','全译码的优点？',['节省芯片','每个端口唯一地址无重叠','电路简单','更快'],1,'所有高位地址线参与译码→每个端口唯一地址。部分译码地址重叠但电路简单。');
+Q('设计综合','8255初始化控制字步骤？',['直接写','推导控制字每bit→计算→OUT到控制口','随便写','读数据手册'],1,'①根据题意确定方式/方向②逐位填写控制字③OUT到控制口地址。这是设计题得分关键！');
+Q('8253','方式4(软件触发选通)和方式0异同？',['都方波','都写入后OUT初始高','都自动重装','都GATE触发'],1,'方式4与方式0相似，但OUT初始状态不同：方式0初始低方式4初始高。');
+Q('8253','控制字16H含义？',['计0只低方式3','计0先低后高方式3','计1只低方式3','计2方式3'],0,'16H=00010110B→计0(00),只低(01),方式3(011),二进制(0)。N≤FFH时省一步。');
+Q('8251A','方式字D₃D₂=10数据位？',['5位','6位','7位','8位'],2,'D₃D₂：00=5,01=6,10=7,11=8。最常用8位(11)。');
+Q('8251A','方式字D₇D₆=11表示？',['1停止位','1.5停止位','2停止位','无效'],2,'D₇D₆：01=1停止,10=1.5,11=2。00异步模式下无效。');
+Q('8251A','TxC和RxC能否共用？',['不能必须分开','可异步全双工通常共用','只能半双工','取决于波特率'],1,'异步全双工TxC和RxC频率相同都是波特率×16→可共用同一时钟源。');
+Q('8251A','发送完所有数据后如何确保最后字节也发完？',['直接结束','再查TxEMPTY(D₂)确保移位寄存器也空','不需查','发TXEN=0'],1,'TxRDY(D₀)=1只表示缓冲器空。最后字节可能还在移位寄存器→查TxEMPTY(D₂)=1确保。');
+Q('设计综合','8255甲乙机乙机PA口配置？',['方式1输出','方式0输入(或方式1输入)','方式2','方式1输出'],1,'接收方→输入。方式0输入简单读取或方式1输入带握手。考试常见方式0输入。');
+Q('设计综合','甲乙机通信甲机判断乙机收到数据机制？',['STB信号','检查OBF:OBF=0→乙机已取走','INTR信号','不判断'],1,'甲机(A口方式1输出)查PC₇(OBF)。OBF=0→乙机已取走→可写下一字节。');
+Q('设计综合','8253初始化步骤？',['直接写数据','控制字→算N→写低→写高','只写初值','先读状态'],1,'①写控制字②算N=f_CLK/f_OUT③先写低字节④后写高字节(RW=11时)。');
+Q('I/O基础','8086 I/O读周期RD和M/IO电平？',['RD=1 M/IO=1','RD=0 M/IO=0','RD=0 M/IO=1','RD=1 M/IO=0'],1,'I/O读：M/IO=0(I/O操作)+RD=0(读有效)→IORD。存储器读：M/IO=1+RD=0。');
+Q('8086汇编','MOV AX,[BX+SI]默认段寄存器？',['CS','DS','ES','SS'],1,'BX/SI/DI做基址/变址→默认DS。BP做基址→默认SS(栈段)。8086默认段分配规则。');
+Q('8086汇编','CMP AX,BX若AX=BX哪个标志被置1？',['CF','ZF','OF','SF'],1,'CMP做减法AX-BX。相等→结果0→ZF=1。');
+Q('8255A','8255 INTE中断允许如何控制？',['控制字直接设','PC口置位/复位控制对应PC位','始终允许','外部引脚控制'],1,'A口：PC₆的置位/复位控INTE_A(1允许0禁止)。B口：PC₂控INTE_B。');
+Q('8253','GATE变低(方式2)计数器？',['暂停计数','复位重新开始','继续计数','输出高'],0,'方式2中GATE电平敏感：GATE=1允许，GATE=0暂停保持。恢复后从暂停处继续。');
+
+// ═══════════════ 扩充题库(设计题+综合) ═══════════════
+// --- 8086汇编 扩充 (81→120) ---
+Q('8086汇编','REP MOVSB 执行前需设置哪些寄存器？',['CX=计数,SI=源,DI=目,DF=0','只设CX','只设SI和DI','CX和AX'],0,'REP MOVSB：①CX=字节数②DS:SI=源地址③ES:DI=目的地址④CLD(DF=0正向)。四个缺一不可。');
+Q('8086汇编','LEA SI,BUF 和 MOV SI,OFFSET BUF 等价吗？',['完全等价','不等价,OFFSET编译时LEA运行时','不等价,LEA可用变址OFFSET不能','B和C都对'],3,'OFFSET是编译时运算符只能取标号偏移；LEA是运行时指令可取[BP+SI+5]等变址表达式的有效地址。');
+Q('8086汇编','IN AL,61H 的数据从哪来？',['内存61H单元','I/O端口61H','寄存器61H','栈'],1,'IN/OUT操作的是独立的I/O地址空间，不是内存。');
+Q('8086汇编','MOV AX,[2000H] 的段寄存器默认是？',['CS','DS','SS','ES'],1,'直接寻址[addr]默认段寄存器是DS。BP做基址默认SS。');
+Q('8086汇编','STOSB 等价于哪组操作？',['MOV [DI],AL;INC DI','MOV AL,[SI];INC SI','MOV [DI],AL;DEC DI','MOV [SI],AL;INC SI'],0,'STOSB：①ES:[DI]←AL ②DI自动±1(DF=0则+1)。常配合REP填充内存。');
+Q('8086汇编','CMPSB指令比较哪两处内存？',['DS:SI和ES:DI','DS:DI和ES:SI','AX和BX','CX和DX'],0,'CMPSB比较DS:[SI]和ES:[DI]，然后SI/DI自动±1。配合REPE/REPNE搜索。');
+Q('8086汇编','SCASB指令在什么场景下使用？',['填充内存','在字符串中搜索AL中的值(比较ES:DI)','复制数据','加法运算'],1,'SCASB：AL与ES:[DI]比较→DI自动±1。配合REPNE找匹配/REPE找不匹配。');
+Q('8086汇编','XLAT指令的作用？',['查表翻译:AL←[BX+AL]','跳转','循环','算术运算'],0,'XLAT(换码)：以BX为表基址AL为偏移→AL←[BX+AL]。常用于BCD→七段码转换。');
+Q('8086汇编','AAA指令用在什么时候？',['减法后','非压缩BCD加法后对AL调整','乘法后','任何运算'],1,'AAA(ASCII Adjust after Addition)：ADD后若AL低4位>9或AF=1→AL+6,AH+1,清除高4位。');
+Q('8086汇编','AAD指令用在什么时候？',['加法后','非压缩BCD除法前调整','减法后','乘法后'],1,'AAD：BCD除法前将AX中两位非压缩BCD转二进制。如AH=02,AL=05→AX=25=19H。');
+Q('8086汇编','8086响应INTR中断时从数据总线读取什么？',['中断向量地址','中断类型号','ISR地址','CS值'],1,'8259A在第二个INTA周期把中断类型号放到数据总线。CPU接收后类型号×4→向量表。');
+Q('8086汇编','MOV AX,[BP+6]默认段寄存器？',['CS','DS','SS','ES'],2,'BP做基址时默认段寄存器为SS(堆栈段)。BX/SI/DI默认DS。');
+Q('8086汇编','LES DI,DWORD PTR [BX]做了什么？',['只加载DI','DI←[BX],ES←[BX+2]','ES←[BX]','DI和ES互换'],1,'LES加载远指针：DI←低字([BX])，ES←高字([BX+2])。LDS同理加载DS。');
+Q('8086汇编','SBB AX,BX与SUB AX,BX的区别？',['没区别','SBB多减了CF(借位)','SBB更快','SBB只用于字'],1,'SBB=SUB+CF。用于多字节/多字减法：低字用SUB高位用SBB传递借位。');
+Q('8086汇编','ADC AX,BX与ADD AX,BX的区别？',['没区别','ADC多加了CF','ADC更慢','ADC只用于双字'],1,'ADC=ADD+CF。多字加法：低字用ADD高位用ADC传递进位。');
+Q('8086汇编','NEG AL做了什么？',['AL=0-AL(求补)','AL=AL+1','AL取反','AL清零'],0,'NEG=0-操作数=所有位取反+1。等于求相反数。NEG 5→-5。');
+Q('8086汇编','NOT AL与NEG AL的区别？',['一样','NOT=按位取反NEG=取反+1(求补)','NEG=取反NOT=求补','NO比NEG快'],1,'NOT=~AL(按位取反)；NEG=-AL=~AL+1(求补/取负)。NEG 0→CF=0；其他→CF=1。');
+Q('8086汇编','CBW指令做什么？',['清除字节','AL符号扩展到AH形成AX','AX扩展到DX:AX','字节交换'],1,'CBW=Convert Byte to Word：若AL最高位=1→AH=FFH；否则AH=00H。8位有符号除法前必备。');
+Q('8086汇编','WAIT指令的作用？',['等待中断','等待TEST引脚有效(与8087同步)','等待键盘输入','延时'],1,'WAIT使CPU等待直到TEST引脚=0。用于8086与8087协处理器同步。');
+Q('8086汇编','LOCK前缀的作用？',['锁总线禁止其他主控','加速指令','加密数据','禁止中断'],0,'LOCK前缀使CPU在执行该指令期间保持LOCK=0→其他总线主控(如DMA)被锁在外面。');
+Q('8086汇编','8086 RESET后第一条指令地址？',['00000H','FFFF0H','0000:0000','F000:0000'],1,'复位后CS=FFFFH,IP=0000H→物理地址FFFF0H。此处通常放JMP指令跳转到BIOS。');
+Q('8086汇编','8086的中断向量表每个向量占用几个字节？',['2字节','4字节(段:偏移)','1字节','8字节'],1,'每个向量4字节=2字节IP(偏移)+2字节CS(段地址)。共256个→1KB。');
+Q('8086汇编','INTO指令在什么条件下触发中断？',['IF=1','OF=1(溢出)','CF=1','ZF=1'],1,'INTO=INT 4(当OF=1时)。用于有符号运算溢出检测。OF=0时相当于NOP。');
+Q('8086汇编','IRET与RET的主要区别？',['没区别','IRET多弹出FLAGS','IRET多弹出CS','IRET更快'],1,'IRET额外从栈弹出FLAGS寄存器(除RET的IP+CS外)。中断返回必须用IRET不是RET。');
+Q('8086汇编','LAHF和SAHF操作什么？',['AX','FLAGS低8位→AH/ AH→FLAGS低8位','全部寄存器','段寄存器'],1,'LAHF:FLAGS低8位→AH；SAHF:AH→FLAGS低8位。影响SF/ZF/AF/PF/CF。');
+Q('8086汇编','SHL AL,CL中移位次数由谁决定？',['固定1次','CL寄存器的值','AL的值','立即数'],1,'移位次数>1时必须用CL。如MOV CL,4;SHL AL,CL=AL左移4位。8086只允许CL或立即数1。');
+Q('8086汇编','ROL和RCL的区别？',['没区别','ROL不含CF,RCL含CF参与循环','RCL更快','ROL只用于字节'],1,'ROL=循环左移(8位环)；RCL=带进位循环左移(9位环含CF)。RCL常用于多字节移位。');
+Q('8086汇编','DAA执行时检查哪些标志？',['ZF','AF和CF','OF','SF'],1,'DAA根据AL低4位和AF/CF进行BCD调整。若低4位>9或AF=1→AL+6；高4位>9或CF=1→AL+60H。');
+Q('8086汇编','XLAT前AL和BX分别装什么？',['AL=索引,BX=表首址','AL=表长,BX=0','任意','AL=0,BX=偏移'],0,'AL=要查的索引值(0~255),BX=表的起始地址。执行后AL=[BX+AL]。如查七段码表。');
+Q('8086汇编','LOOPE/LOOPZ的跳转条件？',['CX≠0','CX≠0且ZF=1','CX≠0且ZF=0','CX=0'],1,'LOOPE=LOOPZ：CX≠0且ZF=1时跳转。LOOPNE=LOOPNZ：CX≠0且ZF=0时跳转。');
+Q('8086汇编','8086执行CALL FAR PTR SUB1时入栈顺序？',['先IP后CS','先CS后IP','只压CS','只压IP'],1,'段间调用：①SP←SP-2,压CS ②SP←SP-2,压IP。返回时用RETF。');
+Q('8086汇编','ENTER和LEAVE指令用于什么？',['循环','高级语言栈帧的建立和拆除','I/O操作','中断'],1,'ENTER建立栈帧(保留BP+分配局部变量空间)；LEAVE拆除栈帧恢复SP/BP。高级语言(如C)函数调用标准框架。');
+Q('8086汇编','BOUND指令的作用？',['跳转','检查数组索引是否越界','循环计数','比较'],1,'BOUND reg,mem：检查reg是否在mem指定的上下界内。越界→INT 5。数组访问安全检查。');
+Q('8086汇编','AAA执行后AH会变化吗？',['不会','若调整需要AH会+1','AH清零','AH=FFH'],1,'AAA对AL调整：若AL低4位>9或AF=1→AL=AL+6,AH=AH+1,AL高4位清零,AF=CF=1。');
+Q('8086汇编','8086复位后FLAGS寄存器值？',['0000H','FFFFH','不定','F000H'],0,'复位后FLAGS=0000H。IF=0→INTR被屏蔽。需STI开中断。');
+Q('8086汇编','8086排队优先响应哪个内部中断？',['INTR','NMI','除法错(INT 0)最高','单步(INT 1)'],2,'内部中断优先级：除法错→INT n→INTO→NMI→INTR→单步。除法错优先级最高！');
+Q('8086汇编','地址表达式[BX+SI+100H]属于什么寻址？',['基址变址','相对基址变址','直接','寄存器间接'],1,'BX(基址)+SI(变址)+100H(位移量)→相对基址变址寻址。最复杂最灵活的一种。');
+Q('8086汇编','SUB AX,BX后若AX<BX，SF和OF的关系？',['SF=OF','SF≠OF(有符号溢出时)','永远相同','无关系'],1,'有符号溢出判断：OF=1表示结果超出有符号数范围。此时SF≠OF说明真正的正负关系。');
+Q('8086汇编','MOV AX,WORD PTR [BX]中的WORD PTR作用？',['注释','指定操作数大小为字(16位)','指定BX大小','改变BX值'],1,'PTR运算符告诉汇编器操作数大小。WORD PTR=16位,BYTE PTR=8位,DWORD PTR=32位。');
+
+// --- 设计综合 扩充(16→50) ---
+Q('设计综合','DAC0832锯齿波程序中LOOP AGAIN前INC AL,AL=FFH后再INC变成？',['FFH不变','00H(自然溢出)','100H','报错'],1,'8位寄存器INC:FFH+1=100H→低8位截断=00H。自然溢出无需CMP判断，设计巧妙！');
+Q('设计综合','DAC0832阶梯波(0→-1→-2→-3V,Vref=+5V)依次输出哪些数字量？',['00H→33H→66H→99H','00H→40H→80H→C0H','FFH→CC→99→66','00H→33H→66H→9AH'],0,'-1V→D=1×256/5≈51=33H;-2V→102=66H;-3V→153=99H。用查表法：MOV AL,[SI];OUT DX,AL;INC SI;延时。');
+Q('设计综合','DAC0832产生三角波(上升→下降)的代码逻辑？',['先INC到FFH再DEC到00H','CMP比较','只用INC','只用DEC'],0,'先INC AL→OUT→CMP AL,0FFH→JNZ上升；再DEC AL→OUT→CMP AL,00H→JNZ下降→JMP上升。双向扫描。');
+Q('设计综合','8255甲机(A口方式1输出)查询发送就绪的正确代码？',['MOV DX,PC口;IN AL,DX;TEST AL,80H;JZ可发','MOV DX,PC口;IN AL,DX;TEST AL,80H;JNZ可发','读PA口','不查询直接写'],0,'读PC口→TEST AL,80H(测PC₇=OBF)→OBF=0→ZF=1→JZ可发。OBF=0=缓冲器空！');
+Q('设计综合','8255甲机A口方式1输出控制字0A8H的含义？',['全输出','A口方式1输出+B口方式0输出','A口方式0输入','全输入'],1,'0A8H=10101000:D₇=1(方式字),D₆D₅=01(A口方式1),D₄=0(A口输出),D₃=1(PC高输出),D₂=0(B口方式0),D₁=0(B口输出),D₀=0(PC低输出)。甲机发送标准配置。');
+Q('设计综合','8255乙机(A口方式0输入)接收甲机数据的控制字？',['0A8H','82H','98H','92H'],3,'乙机A口方式0输入(接收):1 00 1 0 0 1 0=92H。或B口方式0输入:10000010=82H。题干说用哪个口就推哪个。');
+Q('设计综合','8255甲机发送和乙机接收的硬件连接(方式1→方式0)？',['直连','甲PA₇~₀↔乙PA₇~₀+甲PC₇(OBF)↔乙PC₀(查询)','不需连','经8251中转'],1,'数据线PA直连；甲PC₇(OBF)接乙某输入口供查询。无ACK握手→方式1输出→方式0输入→半握手。');
+Q('设计综合','8251甲机主循环\"38-02-01\"框架中38H检测什么？',['TxRDY','RxRDY','帧错FE/溢出错OE/奇偶错PE','全部错误'],2,'38H=00111000B→FE(D₅)+OE(D₄)+PE(D₃)。先检错→再收(02H)→再发(01H)。');
+Q('设计综合','8251甲机发送100字节，完整流程包含？',['直接发','初始化(3×00H→40H→方式字→命令字)→主循环(查TxRDY→发)→查TxEMPTY','只初始化','只查TxRDY发'],1,'完整流程：初始化序列→主循环(读状态查TxRDY→写数据→循环)→最后查TxEMPTY确认发完。');
+Q('设计综合','8253为8251提供收发时钟，2MHz→4800×16=76800Hz，N=?',['约13(02A0H)','约26(001AH)','约52','104'],1,'N=2000000/76800≈26.04→取26=001AH。8253方式3方波输出给8251 TxC/RxC。');
+Q('设计综合','8253产生1ms周期方波(2MHz输入)计数初值N=?',['500','1000','2000','4000'],2,'1ms周期→1KHz频率。N=2M/1K=2000=07D0H。控制字36H(计0先低后高方式3二进制)。');
+Q('设计综合','ADC0809采集IN₀通道电压，端口200H启转201H读，正确步骤？',['直接读','MOV AL,00→OUT 200H,AL(选IN₀+启转)→延时→查EOC=1→IN AL,DX(读)','只OUT','只IN'],1,'①通道号→AL→OUT启转端口②延时等转换③查询EOC=1④读数据端口。两步端口分开。');
+Q('设计综合','8255和8253共用同一译码电路时74LS138如何处理？',['不用处理','不同Y输出接各自CS→不同基地址','接同一CS','用与门'],1,'每个Y输出独立→8255基址和8253基址不同→互不冲突。如Y₀→8255,Y₁→8253。');
+Q('设计综合','接口程序设计题得分点至少包括？',['只有代码','初始化+查询/等待+数据传送+循环控制(=四大块)','注释','变量定义'],1,'得分四要素：①初始化控制字②状态查询/等待③IN/OUT数据传送④循环控制。缺一至少扣25%。');
+Q('设计综合','8255甲乙机通信用什么方式(甲机A口)最优？',['方式0','方式1输出','方式1输入','方式2'],1,'方式1输出带OBF/ACK握手→外设取走数据自动通知CPU→效率高不需软件握手。');
+Q('设计综合','Proteus仿真8086程序,汇编→.exe→加载,在哪观察波形？',['逻辑分析仪','示波器(OSCILLOSCOPE)探DAC0832输出','电压表','串口终端'],1,'示波器探头接DAC0832 Vout→运行仿真→观察锯齿波/阶梯波。验证程序正确性。');
+Q('设计综合','8086+8255+8253+8251完整系统Proteus仿真需加载什么？',['只加芯片','芯片+8086.exe程序+时钟+复位电路','只加程序','只需8086'],1,'需加载①8086程序(.exe)②8284时钟③复位+READY电路④完整接线。缺一仿真不跑。');
+Q('设计综合','8251对端通信TxD/RxD如何交叉？',['直连','甲TxD→乙RxD,甲RxD→乙TxD','同接电源','同接地'],1,'串行通信铁律：发接收！甲TxD→乙RxD,乙TxD→甲RxD。地线直连。记住\"T→R交叉\"。');
+Q('设计综合','8255方式1输出，若外设不接ACK，PC₆悬空会？',['正常工作','INTR永不触发→只能查询OBF','自动触发','烧芯片'],1,'ACK悬空→PC₆始终高→INTR不触发→只能软件查询OBF方式。中断方式需ACK下降沿。');
+Q('设计综合','8086+8255访问LED/数码管，常用什么传送方式？',['方式1','方式0无条件传送','方式2','中断'],1,'LED/数码管速度匹配→CPU远快于显示刷新→方式0无条件OUT即可。不需要握手。');
+Q('设计综合','8253方式2分频输出接8251 TxC，2MHz→9600bps×16，N=？',['约13(0DH)','约26','约52','208'],0,'9600×16=153600Hz。N=2000000/153600≈13.02→13=000DH。控制字14H或15H(方式2)。');
+Q('设计综合','设计题中\"画出硬件连接草图\"应该画什么？',['只画芯片','数据线+地址线+控制线+片选+信号连接','只画电源','只画地线'],1,'硬件草图要素：①芯片符号②数据总线D₇~D₀③地址线→译码器→CS④RD/WR/M/IO⑤芯片间信号线(OBF/ACK/STB/EOC等)。');
+Q('设计综合','8255方式0输入读取8位开关状态，程序最小需要？',['初始化','初始化控制字→IN读端口→处理','不用初始化','直接读'],1,'先写控制字(如92H全输入)→IN读数据口→获得开关状态。方式0输入需要控制字初始化。');
+Q('设计综合','8086+8253延时:方式0计数1000,写完初值后OUT？',['立即变高','保持低→计到0变高','方波','不变'],1,'方式0：写初值后OUT=0→开始计数→计到0→OUT=1。OUT从低变高的跳变可做延时结束信号。');
+Q('设计综合','8255 PC口位操作控制字设置PC₄=1,控制字为？',['08H','09H','88H','04H'],1,'PC口位操作:D₇=0,D₆~D₄无关(常000),D₃D₂D₁=100(PC₄),D₀=1(置位)→00001001B=09H。');
+Q('设计综合','8255 PC口位操作控制字设置PC₇=0,控制字为？',['0EH','0FH','8EH','07H'],0,'D₇=0,D₃D₂D₁=111(PC₇),D₀=0(复位)→00001110B=0EH。');
+Q('设计综合','一个完整接口设计题的答题模板顺序？',['代码→硬件→分析','①分析需求→②硬件连接图→③控制字推导→④程序流程→⑤完整代码','硬件→就完了','随便'],1,'标准答题流程：需求分析→硬件草图(含译码)→控制字逐位推导→程序流程图→完整汇编代码。阅卷按这五步给分。');
+Q('设计综合','8255甲乙机通信若要求中断方式,需额外做什么？',['不需要','设PC₆(INTE_A)=1→PC₃(INTR)接8259A→写ISR','改控制字','换芯片'],1,'中断方式：①PC口位操作置PC₆=1(开INTE_A)②PC₃(INTR)接8259A IRx③写中断向量表④ISR中发EOI。比查询复杂但效率高。');
+
+// --- 8255A 扩充(30→55) ---
+Q('8255A','8255 A口方式1输出,B口方式0输入,PC₇~PC₄输出控制字？',['0A8H','0A2H','0B0H','82H'],1,'10100010=A2H。D₆D₅=01(A方式1),D₄=0(A输出),D₃=0(PC高输出),D₂=0(B方式0),D₁=1(B输入),D₀=0(PC低输出)。');
+Q('8255A','8255 A口方式1输入,B口方式1输出,控制字？',['0B4H','0B6H','0A8H','0B0H'],1,'10110110=B6H。A方式1输入,B方式1输出。方式1输入输出混合场景(双向不同口)。');
+Q('8255A','8255 A口方式2,B口方式0输出,控制字？',['0C0H','0C8H','0A0H','80H'],0,'11000000=C0H。A方式2双向,B方式0输出。方式2占用PC₃~PC₇,B口只能用方式0。');
+Q('8255A','8255方式1输出ACK信号的有效极性？',['高有效','低有效(下降沿)','上升沿','电平有效'],1,'ACK是低有效。外设取走数据后发ACK低脉冲→8255收到后OBF恢复高→可触发INTR。');
+Q('8255A','8255方式1输入STB信号的有效极性？',['高有效','低有效','上升沿','电平'],1,'STB是低有效。外设发STB→数据锁存到8255输入缓冲器→IBF=1→STB上升沿后+IBF=1→INTR触发。');
+Q('8255A','8255方式1输出INTE_A由哪个PC位控制置位/复位？',['PC₇','PC₆','PC₄','PC₂'],1,'A口输出：PC₆置/复位→控INTE_A。B口输出：PC₂控INTE_B。A口输入：PC₄控INTE_A；B口输入：PC₂控INTE_B。');
+Q('8255A','8255方式1输入INTE_A由哪个PC位控制？',['PC₆','PC₄','PC₃','PC₇'],1,'A口输入：PC₄置/复位→INTE_A。注意输出和输入的INTE控制位不同！');
+Q('8255A','8255 RESET后所有端口默认状态？',['输出低','输入(高阻态)','输出高','不确定'],1,'复位后全部端口设为输入模式→高阻态。防止意外输出损坏外设→安全设计！');
+Q('8255A','8255工作方式切换是否需要先复位？',['必须复位','不需要,直接写新控制字即可','部分需要','只能上电配一次'],1,'8255可直接写新控制字切换工作方式。控制字D₇=1就是方式字,随时可以重新配置。');
+Q('8255A','8255方式1输出,CPU写数据到PA口后硬件自动做什么？',['发中断','OBF变低表示数据有效→外设检测OBF=0可取','ACK变低','INTR变高'],1,'CPU写数据→WR上升沿后OBF自动变0→通知外设\"数据就绪\"→外设取→发ACK→OBF恢复1。');
+Q('8255A','8255方式1输入,外设发STB后8255硬件自动？',['发ACK','锁存数据→IBF变1→通知CPU来取','INTR变高','OBF变低'],1,'STB下降沿→数据打入输入缓冲器→STB上升沿后IBF自动置1→CPU检测IBF=1→IN读走→IBF自动清零。');
+Q('8255A','8255方式0输出口能否读取上次输出的值？',['不能输出口只能写','可以,读数据口回读上次输出值','需切换输入','取决于方式'],1,'8255输出口可以直接IN读取,读回的是输出锁存器的值(上次OUT的)而不是外部引脚电平。');
+Q('8255A','8255 C口上半(PC₇~PC₄)和下半(PC₃~PC₀)可分别设定方向吗？',['不能','可以,控制字D₃和D₀分别设定','只能统一','只有方式2可以'],1,'C口高4位和低4位可独立设输入/输出。D₃控高4位,D₀控低4位。方式0时灵活分组。');
+Q('8255A','8255方式1输出,B口OBF和ACK分别在哪个引脚？',['PC₇和PC₆','PC₁和PC₂','PC₀和PC₁','PC₃和PC₆'],1,'B口方式1输出：OBF_B=PC₁, ACK_B=PC₂, INTR_B=PC₀。A口：OBF_A=PC₇,ACK_A=PC₆,INTR_A=PC₃。');
+Q('8255A','8255方式1输入,B口STB和IBF分别在哪个引脚？',['PC₄和PC₅','PC₂和PC₁','PC₀和PC₁','PC₃和PC₅'],1,'B口方式1输入：STB_B=PC₂, IBF_B=PC₁, INTR_B=PC₀。A口：STB_A=PC₄,IBF_A=PC₅,INTR_A=PC₃。');
+Q('8255A','8255方式1输入,CPU读取数据后IBF怎样变化？',['不变','自动清零','需写PC口清零','变高'],1,'CPU执行IN读PA口→RD上升沿后IBF自动清零→表示\"数据已被取走,可以收新的\"。纯硬件自动。');
+Q('8255A','8255控制字中D₄=1(D₃=1)分别什么含义？',['D₄:PA方向(1=入)D₃:PC高方向(1=入)','D₄:PA方向(0=出)D₃:PC高方向(0=出)','反的','无关'],0,'控制字中方向和常规直觉相反：D₄=1→A口输入,D₃=1→PC₇~PC₄输入。\"1入0出\"！');
+Q('8255A','8255 A口和B口可以同时在方式1但方向不同吗？',['不能必须相同方向','可以,A方式1输出+B方式1输入','只能方式0','只能同方向'],1,'可以！A口方式1输出(带握手发送)+B口方式1输入(带握手接收)→全双工握手通信。');
+Q('8255A','8255控制字92H的配置含义？',['全输出','A口方式0输入,B口方式0输出,PC高输入PC低输出','A口方式1','全输入'],1,'92H=10010010:D₇=1,A方式0(D₆D₅=00),A输入(D₄=1),PC高输入(D₃=1),B方式0(D₂=0),B输出(D₁=0),PC低输出(D₀=0)。');
+Q('8255A','8255的A₁A₀=10选择了哪个端口？',['PA口','PB口','PC口','控制寄存器'],2,'A₁A₀:00=PA,01=PB,10=PC,11=控制寄存器。控制口地址=基地址+3。');
+Q('8255A','8255方式2下的输入和输出握手信号线共享PC₃~PC₇吗？',['不共享用不同线','共享,输出:PC₇(OBF)+PC₆(ACK);输入:PC₅(IBF)+PC₄(STB);PC₃(INTR)共用','全用PC₀~PC₂','输入不用握手'],1,'方式2=双向=输出握手(PC₇OBF+PC₆ACK)+输入握手(PC₅IBF+PC₄STB)+共用PC₃INTR。一套PC兼顾两方向。');
+Q('8255A','8255的RD和WR信号由谁提供？',['8255自己产生','8086 CPU(经系统总线)','8253','外设'],1,'RD/WR来自CPU,经系统控制总线连接到8255。CS有效时配合A₁A₀选中端口完成读写。');
+Q('8255A','8255方式0输出驱动8个LED,PA口输0xFF灯全亮吗？',['全亮(共阴)','全灭','取决于接线(共阴/共阳)','不一定'],2,'共阴:PA=1亮；共阳:PA=0亮。设计题必须指明LED极性,否则算不严谨！');
+Q('8255A','8255复位后控制寄存器内容？',['80H','00H','FFH','不定'],1,'RESET后控制寄存器清零→所有端口自动变输入。');
+Q('8255A','8255 C口某位置1的控制字格式(D₇=__)?',['0','1','不确定','和控制字相同'],0,'D₇=0→C口置位/复位字。D₆~D₄任意,D₃D₂D₁=选位号,D₀=1置位/0复位。');
+
+// --- 8253 扩充(31→55) ---
+Q('8253','8253方式2和方式3的共同点？',['都不重装','都自动重装初值','都不需要GATE','输出波形完全相同'],1,'方式2和方式3都自动重装初值→无限循环。方式0/1/4/5不自动重装需软件重新写入。');
+Q('8253','8253方式4(软件触发选通)的OUT初始状态？',['低','高','方波','不确定'],1,'方式4 OUT初始高→写入初值后→计数→到0发一个负脉冲→OUT恢复高并停止。');
+Q('8253','8253方式5(硬件触发选通)触发方式？',['写初值触发','GATE上升沿触发','电平触发','自动触发'],1,'方式5每次GATE上升沿装载初值→计数→到0输出负脉冲。可重复触发→看门狗/延时。');
+Q('8253','8253方式0用于什么场景？',['方波发生器','延时定时器(一次性)','分频器','波特率发生器'],1,'方式0一次性计数→OUT从低变高的跳变作延时结束信号→适合单次事件定时。');
+Q('8253','8253方式1用于什么场景？',['方波发生器','可重触发单稳(脉冲展宽)','分频','波特率'],1,'方式1：GATE触发→OUT变低→计数→到0变高。可多次触发重新开始→脉冲宽度可编程。');
+Q('8253','8253 CLK=1MHz,方式3产生10KHz方波,N=?',['10','100','1000','10000'],1,'N=1M/10K=100=0064H。RW=01(只低,≤FFH)。控制字16H(计0只低方式3)。');
+Q('8253','8253 CLK=2MHz,方式2产生1KHz脉冲,N=?',['500','1000','2000','200'],2,'N=2M/1K=2000=07D0H。RW=11(>FFH)。控制字34H(计0先低后高方式2)。');
+Q('8253','8253两计数器级联:计0 OUT接计1 CLK,产生什么效果？',['无意义','计0分频→计1再分频=两级分频(N₀×N₁)','只有计1工作','冲突'],1,'级联=除法级联。总N=N₀×N₁。如2MHz→N₀=2000→1KHz→N₁=1000→1Hz。两级分频实现超低频。');
+Q('8253','8253写初值顺序(RW=11),先低后高如果写反了？',['正常','8253内部状态机错→计数混乱','报错','自动纠错'],1,'8253状态机严格按控制字约定接收→先低后高顺序绝不能反！反之内部期望乱掉。');
+Q('8253','8253锁存读命令(SC=11,RW=00)读取后计数器停止吗？',['停止','不停止,继续运行','仅方式0停止','取决于方式'],1,'锁存读不影响计数。内部把CE值快照到OL寄存器供读出→计数照常进行。\"无扰读取\"。');
+Q('8253','8253 GATE信号在方式2中变低,计数器？',['继续','暂停保持→GATE恢复后从暂停处继续','复位','停止不动了'],1,'方式2 GATE电平敏感：低=暂停高=继续。恢复后从暂停值继续,不会重新开始。');
+Q('8253','8253 GATE信号在方式0和方式4中变低？',['暂停','禁止计数(和方式2/3相同)','复位','忽略'],1,'方式0/2/3/4中GATE都是电平敏感:GATE=1允许=0禁止(暂停)。方式1/5是边沿触发不同。');
+Q('8253','PC系统8253计0(40H)做什么用？',['DRAM刷新','系统定时器(18.2Hz中断)','扬声器','串口时钟'],1,'计0:18.2Hz→INT 08H→系统时钟基准。N=65536(写0=最大)。每隔约55ms一次中断。');
+Q('8253','PC系统8253计2(42H)做什么用？',['定时中断','扬声器音调发生器','DRAM刷新','实时钟'],1,'计2接扬声器。方式3方波→不同频率=不同音调。配合8255 PB₀PB₁控制发声。');
+Q('8253','8253方式3 N=1(最小值)会怎样？',['输出恒高','输出恒低','不确定','等同于方式2'],0,'N=1:方式3→输出恒高。N=2:50%方波。最小产生方波需N≥2。N=1无实际意义。');
+Q('8253','8253最大计数值(65536)在16位计数器怎么表示？',['FFFFH','0(0000H)','8000H','10000H'],1,'16位写0=最大值65536(不是0次！)。因为计数是递减,从0开始减→FFFF→...→0=65536次。');
+Q('8253','8253方式2和方式3最大区别是什么？',['重装方式','输出波形:方式2窄脉冲方式3方波','GATE控制','计数范围'],1,'最直观：示波器上方式2=\"周期为NT的一个窄低脉冲\"；方式3=\"对称方波\"。');
+Q('8253','8253控制字选计1,方式2,RW=11,BCD计数→控制字？',['74H','75H','76H','77H'],0,'01110100=74H。D₇D₆=01(计1),RW=11,D₃D₂D₁=010(方式2,二进制010),D₀=0(二进制计数注意BCD是1)。');
+Q('8253','8253 CLK=4MHz需要输出50Hz方波,N=?',['8000','80000(>65535需级联)','40000','20000'],1,'N=4M/50=80000>65535超出一个计数器范围→需两级级联！计0:N₀=400→10KHz;计1:N₁=200→50Hz。');
+Q('8253','8253方式3 N=100的占空比？',['50%(高低各50)','高99低1','高1低99','不确定'],0,'偶数N→高低电平各N/2=50→精确50%占空比。奇数N→高(N+1)/2,低(N-1)/2。');
+Q('8253','8253方式2 N=100,OUT低电平持续几个CLK？',['1个','100个','99个','50个'],0,'方式2：高电平N-1个→低电平1个→回到高→重装。所以低只占1个CLK周期。');
+Q('8253','8253初始化后OUT什么时候开始变化？',['立即','写完初值后第一个CLK下降沿开始计数','等GATE','等中断'],1,'写完初值→下一个CLK下降沿才真正装载到CE→开始计数。所以OUT初始状态保持到第一个CLK后。');
+Q('8253','8253所有方式中需GATE上升沿触发的是哪两个？',['方式0和方式2','方式1和方式5','方式2和方式3','方式4和方式5'],1,'方式1(可编程单稳)和方式5(硬件触发选通)是边沿触发。其余方式电平控制GATE。');
+Q('8253','8253的CLK频率上限约？',['1MHz','2.6MHz(8253)/8MHz(8254)','10MHz','500KHz'],1,'8253最高约2.6MHz;8254升级版最高约8~10MHz。考试写8253时注意区分。');
+
+// --- I/O基础 扩充(30→50) ---
+Q('I/O基础','8086在最小模式下控制总线信号由谁发出？',['8288总线控制器','8086 CPU自身','8259A','74LS373'],1,'最小模式：8086自身产生全部控制信号(RD/WR/M/IO/DT/R/DEN/ALE等)。最大模式：8288产生。');
+Q('I/O基础','8086在最大模式下控制总线信号由谁发出？',['8086自身','8288总线控制器','8255A','BIOS'],1,'最大模式MN/MX=0→8086只发状态信号S₂~S₀→8288译码产生MRDC/MWTC/IORC/IOWC等。');
+Q('I/O基础','74LS138使能端G₁=1,G₂A=0,G₂B=0时芯片？',['不工作','正常工作(译码)','输出全部低','输出全部高阻'],1,'三个使能条件全部满足→译码器使能→CBA选通对应Y输出为低。');
+Q('I/O基础','74LS138若G₂A=1则所有输出什么状态？',['正常译码','全部输出为高(不工作)','全部为低','随机'],1,'任一使能不满足→芯片禁止→全部Y输出为高→接CS(低有效)→所有芯片都不被选中。');
+Q('I/O基础','I/O端口译码：A₁₅~A₃→74LS138,Y₀输出低时地址范围？',['取决于接线','A₁₅~A₃=0000000000000','300H~307H','200H~20FH'],1,'Y₀→CBA=000→未接的高位线需参与计算。全译码=每个Y有唯一确定的地址范围。');
+Q('I/O基础','部分译码的缺点？',['完全没有','地址重叠→一个物理端口对多个地址','费芯片','更慢'],1,'未参与译码的地址线=任意值→一个芯片响应多组地址→地址浪费但电路简单。考试看题干要求。');
+Q('I/O基础','8282/74LS373的作用？',['作译码器','地址锁存:ALE下降沿锁存A₁₉~A₀','作缓冲器','产生时钟'],1,'8086地址/数据线复用→ALE高时地址有效→ALE下降沿锁存地址→之后同引脚变数据总线。');
+Q('I/O基础','DMA方式传输数据不需要CPU参与吗？',['需要','不需要,DMA控制器接管总线','一半需要','只能内存间'],1,'DMA=直接存储器存取。DMA控制器(8237)接管总线→外设↔内存直接传输→CPU释放总线。');
+Q('I/O基础','DMA传送期间CPU做什么？',['停止所有','若需访存→插入等待(总线请求/响应)','正常工作','关机'],1,'DMA请求→CPU释放总线→HLDA→DMA传输→完成→CPU收回总线。CPU不访存时可并行工作。');
+Q('I/O基础','8086中断响应周期中第一个INTA做什么？',['取类型号','通知8259A准备(级联优先权处理)','读数据','启动服务'],1,'第一个INTA→8259A内部级联优先权处理(主从通信)。第二个INTA→8259A放中断类型号到D₇~D₀。');
+Q('I/O基础','查询传送和中断传送的根本区别？',['速度','查询=CPU主动轮询浪费CPU;中断=外设通知CPU','查询用方式0','中断不需要硬件'],1,'查询=CPU不断循环检测状态位→\"空转\"浪费CPU。中断=外设主动发信号→CPU只在需要时响应。');
+Q('I/O基础','无条件传送的前提条件？',['必须有握手','外设始终就绪(或速度远慢于CPU)','必须用中断','必须用DMA'],1,'无条件传送=外设随时可接受/提供数据。典型应用：LED显示/DAC输出/读取开关量。');
+Q('I/O基础','8086 I/O写周期的时序：ALE后地址何时有效？',['ALE下降沿后','ALE上升沿','锁存器输出','整个周期'],0,'ALE下降沿→8282锁存地址→之后地址线上是稳定的锁存输出直到下一周期。');
+Q('I/O基础','8086 IN指令触发总线周期中RD信号？',['高有效','低有效(负脉冲)','上升沿触发','电平触发'],1,'RD=0持续若干T状态→数据从端口读到CPU→RD恢复1。IN/OUT指令自动触发相应总线周期。');
+Q('I/O基础','数据总线收发器74LS245方向由哪个信号控制？',['RD','DT/R','M/IO','ALE'],1,'DT/R=1→CPU发(写)→A→B；DT/R=0→CPU收(读)→B→A。74LS245是双向缓冲。');
+Q('I/O基础','M/IO和RD/WR的组合:I/O读=？',['M/IO=1,RD=0','M/IO=0,RD=0','M/IO=0,WR=0','M/IO=1,WR=0'],1,'M/IO=0 I/O操作,RD=0读→IORD有效。I/O写:M/IO=0,WR=0。存储器读写:M/IO=1。');
+Q('I/O基础','总线保持请求HOLD和总线保持响应HLDA用于什么？',['中断','DMA总线接管','复位','时钟'],1,'DMA控制器发HOLD→CPU完成当前总线周期→发HLDA→释放总线(三态)→DMA传输→DMA释放HOLD→CPU恢复。');
+Q('I/O基础','8086地址/数据复用总线共多少根？',['16根(AD₁₅~AD₀)','20根(AD₁₉~AD₀)','8根','32根'],0,'8086 AD₁₅~AD₀共16根地址/数据复用。A₁₉~A₁₆/S₃~S₆另4根地址/状态复用。共20根地址。');
+Q('I/O基础','I/O端口地址只用A₁₅~A₀是因为？',['8086规定I/O空间64KB','A₁₉~A₁₆不用','随机','A₁₉~A₁₆接地'],0,'8086独立编址I/O空间=64KB=2¹⁶→只用A₁₅~A₀。A₁₉~A₁₆在I/O周期无意义。');
+Q('I/O基础','芯片未选中(CS=1)时数据总线引脚状态？',['输出0','高阻态(Hi-Z)','输出1','不确定'],1,'未选中→芯片脱离总线→引脚高阻→不影响其他芯片通信。三态门设计的精髓！');
+
+// --- 8251A 扩充(26→45) ---
+Q('8251A','8251A异步8位数据2停止位无奇偶校验,方式字？',['4EH','CEH','CFH','5EH'],1,'D₇D₆=11(2停止),D₅=0(无校验),D₄=0,D₃D₂=11(8数据),D₁D₀=10(×16)→11001110=CEH。');
+Q('8251A','8251A异步7位数据1停止偶校验,方式字？',['7AH','7BH','7CH','7DH'],0,'D₇D₆=01(1停止),D₅=1(偶校验),D₄=0,D₃D₂=10(7数据),D₁D₀=10(×16)→01111010=7AH。');
+Q('8251A','8251A异步8位1.5停止奇校验,方式字？',['DEH','DFH','8EH','9EH'],0,'D₇D₆=10(1.5停止),D₅=0(奇校验)等=D₅=1奇校验,D₄=1,D₃D₂=11(8),D₁D₀=10(×16)→11011110=DEH。注意D₅=1奇校验。');
+Q('8251A','8251A命令字37H同时开启了什么？',['只发送','发送+接收+错误复位+请求发送','只接收','复位'],1,'37H=00110111:D₀=TxEN,D₁=DTR,D₂=RxEN,D₄=ER,D₅=发送断点→发送+接收+错误复位+RTS。');
+Q('8251A','8251A命令字中EH位(D₅)作用？',['使能发送','使SYNDET输出低→对端检测到帧断→通信中断','错误复位','内部复位'],1,'D₅=1→TxD强制发低电平(断点)→对端FE帧错→通知异常。正常通信D₅=0。');
+Q('8251A','8251A DTR(D₁)和RTS(D₅不同,D₅=SBRK)的作用？',['RTS','DTR=数据终端就绪→通知Modem就绪','发送请求','接收就绪'],1,'D₁=DTR(Data Terminal Ready)→通知Modem终端已就绪→配合DSR握手。RTS是D₅(发送请求)但实际D₅=SBRK！');
+Q('8251A','8251A发送端TxRDY=0时程序应该？',['直接写','循环等待查询TxRDY变1','发ACK','复位8251'],1,'TxRDY=0=发送缓冲器满(上一个数据尚未移入移位寄存器)→CPU必须等→查询循环。');
+Q('8251A','8251A接收端RxRDY=1时程序应该？',['不管','读数据端口→自动清零RxRDY','发ACK','复位'],1,'RxRDY=1→接收缓冲器有数据→IN读走→RxRDY自动清零→可继续接收下一个。');
+Q('8251A','8251A OE(溢出错)怎么处理？',['忽略','读状态字→若OE=1→命令字ER=1清零→程序继续','复位','重发'],1,'OE=1→数据被覆盖丢失→需ER位(D₄)写1→清零OE/FE/PE→继续。但丢失数据不能恢复。');
+Q('8251A','8251A 9600bps×16=153.6KHz,9216KHz÷153.6KHz=？',['60','120','30','15'],0,'9216000÷153600=60。8253分频N=60=003CH。控制字14H(计0只低方式2)。');
+Q('8251A','8251A TxD和RxD时钟TxC/RxC由谁提供？',['8086 CLK','8253 OUT输出','外接晶振','内部自带'],1,'TxC/RxC=8253经分频产生的精确频率=波特率×因子。9216KHz→8253→153.6KHz→8251→9600bps。');
+Q('8251A','8251A初始化40H内部复位后,接着写什么？',['命令字','方式字','数据','3个00H'],1,'复位后8251状态机回到\"等待方式字\"→下一个写入=方式字→之后=命令字。');
+Q('8251A','8251A查询接收的框架(单收不发)核心？',['查TxRDY','查RxRDY(TEST 02H)→JZ→收到后IN读','查错误','查TxEMPTY'],1,'只收不发：初始化(RxEN=1)→循环:TEST 02H→JZ(等)→IN读数据→处理→JMP循环。');
+Q('8251A','8251A双向收发(全双工)主循环正确结构？',['先发后收','38→02→01:先查错→再查收→再查发','先收后发','只查一个'],1,'38-02-01框架:TEST 38H(检错)→JNZ ERR;TEST 02H(查收)→JZ SKIP_RX→IN收;TEST 01H(查发)→JZ SKIP_TX→OUT发。');
+Q('8251A','8251A一帧数据中数据位最低是多少？',['5位','7位','8位','16位'],0,'8251异步数据位:5/6/7/8位可选。D₃D₂:00=5,01=6,10=7,11=8。考试考8位居多。');
+Q('8251A','8251A方式字中D₁D₀(波特率因子)00=？',['×1','×16','同步模式','×64'],2,'D₁D₀=00→同步模式(非异步)。01=×1,10=×16,11=×64。注意00不是×1！');
+Q('8251A','8251A奇偶校验信息在方式字哪一位？',['D₇','D₅','D₄','D₆'],1,'D₅:0=奇校验,1=偶校验。D₄:0=无校验,1=有校验。两bit配合:D₄=0→D₅无意义。');
+Q('8251A','8251A状态字中D₂(TxEMPTY)和D₀(TxRDY)何时都为1？',['缓冲器空','缓冲器空+移位寄存器也空=全部发完','不可能','只在复位时'],1,'TxRDY=缓冲器空(可写新),TxEMPTY=移位寄存器也空(全部真实发出)。发完后两者都=1。');
+Q('8251A','8251A DSR(D₇)信号来自？',['CPU','Modem(DCE)→通知DTE就绪','8253','8086'],1,'DSR(Data Set Ready)是输入信号→来自Modem→告诉DTE\"通信设备就绪\"。状态字D₇=DSR。');
+
+// --- 易错陷阱 扩充(19→32) ---
+Q('易错陷阱','8255控制字写入后能否读出验证？',['能,IN读控制口','控制口只写不能读,需程序员自己保存副本','仿真可以','方式0可以'],1,'8255控制寄存器只写(Write-Only)。8253控制口同理只写。这是高频易错陷阱！');
+Q('易错陷阱','8253方式3和方式2产生的波形可以互换吗？',['能,差不多','不能,方式2=窄脉冲方式3=方波应用场景不同','取决于初值','频率相同就可以'],1,'方式2输出窄脉冲(周期性负脉冲),方式3输出方波。方波驱动扬声器;窄脉冲触发/中断。用途不同。');
+Q('易错陷阱','IN AL,DX中DX的值是？',['数据','I/O端口地址','内存地址','偏移量'],1,'IN/OUT中DX=I/O端口地址,不是数据也不是内存地址。初学者常和MOV混。');
+Q('易错陷阱','MOV DX,300H→OUT DX,AL中300H是？',['内存地址','I/O端口地址','计数初值','控制字'],1,'I/O地址和内存地址是完全独立的两个空间。地址300H既可是I/O也是内存,靠M/IO信号区分。');
+Q('易错陷阱','8255 PA口方式1输出,测试PC₇=OBF应查哪个位？',['D₀(01H)','D₇(80H)','D₁(02H)','D₆(40H)'],1,'PC₇=最高位→TEST AL,80H。别查错位→查PC₆或PC₁就成逻辑错→程序死等。');
+Q('易错陷阱','8251A查TxRDY掩码01H,错用02H的后果？',['正常','检测RxRDY→可能在不收时\"假发\"或一直死等','编译报错','不影响'],1,'01H/02H混淆→查错状态位→发送逻辑全乱。01H=发就绪,02H=收就绪。\"发低收高\"口诀。');
+Q('易错陷阱','8086 OUT DX,0合法吗？',['合法','不合法!OUT只能源AL或AX,不能立即数','合法但危险','DX≥FFH合法'],1,'OUT只支持AX/AL作数据源。OUT DX,0→立即数0→非法！正确:MOV AL,0→OUT DX,AL。');
+Q('易错陷阱','8253控制字36H是二进制还是BCD？',['BCD','二进制(D₀=0)','十进制','取决于初值'],1,'36H:00110110→D₀=0→二进制。37H:D₀=1→BCD。36H=二进制方式3,37H=BCD方式3。');
+Q('易错陷阱','8255方式0的PA口OUT后能否直接IN PA口？',['不能','可以,读回输出锁存器值','需先改控制字','只有仿真可以'],1,'8255数据口输出时也可读→读回的是输出锁存器值(不是外部引脚)。方便回读校验。');
+Q('易错陷阱','8086 MOV DS,2000H为什么非法？',['DS不存在','段寄存器不能直接赋立即数→需MOV AX,2000H;MOV DS,AX','保护模式','内存不对齐'],1,'8086不允许立即数→段寄存器。必须经通用寄存器中转。另一常见错误:忘记初始化DS。');
+Q('易错陷阱','DAC0832 Vout=-Vref×D/256,若期望输出正电压？',['不可能','VREF接负电压→输出变正','换个运放','用加法器'],1,'VREF=-5V→Vout=-(-5V)×D/256=+5V×D/256=正输出。VREF极性决定输出极性。');
+Q('易错陷阱','8255 A口方式1输出时,TEST 80H→JNZ WAIT对吗？',['对等待','错!OBF=0可发→应JZ可发','看情况','对但效率低'],1,'OBF=0→ZF=1→JZ跳出循环(可写)。JNZ=ZF=0→OBF=1→死等！易混淆:0=可发1=等。');
+Q('易错陷阱','8255方式1输入,TEST 20H(IBF=PC₅)应怎么跳？',['JZ,IBF=0跳','JNZ,IBF=1→数据到位→跳出读取','一直循环','不等'],1,'IBF=1→数据已锁存→CPU可读。TEST 20H→JZ等(JNZ=数据就绪)。和OBF(0=就绪)刚好相反！');
+
+// --- DAC0832 扩充(16→30) ---
+Q('DAC0832','DAC0832双缓冲工作方式适合什么场景？',['单路输出','多片DAC同步输出(如多轴控制)','波形发生器','LED显示'],1,'输入寄存器→DAC寄存器→输出。多片DAC同时XFER→所有通道同步更新→多轴运动控制。');
+Q('DAC0832','DAC0832直通方式下XFER引脚怎么接？',['悬空','接地(有效)','接VCC','接时钟'],1,'直通方式:CS=0,ILE=1,WR1=0,WR2=0,XFER=0→两级缓冲全透明→输入数据直接到DAC。');
+Q('DAC0832','DAC0832输出阶梯波(4级:0→-1→-2→-3V)延时怎么实现？',['不用延时','CALL DELAY(LOOP延时)每级间加延','一直写','靠8253'],1,'每输出一个电压值→CALL DELAY→延时→输出下一个值。形成\"台阶\"效果。延时长度决定阶梯宽度。');
+Q('DAC0832','DAC0832 Vref=+5V,数字量80H输出？',['0V','-2.5V','-5V','+2.5V'],1,'Vout=-5V×128/256=-2.5V。128=量程一半→输出中间值。');
+Q('DAC0832','DAC0832 Vref=+5V,数字量40H输出？',['-1.25V','-2.5V','-3.75V','0V'],0,'Vout=-5V×64/256=-1.25V。64=量程1/4→输出量程1/4。');
+Q('DAC0832','DAC0832 内部是R-2R梯形电阻网络,分辨率？',['Vref/128','Vref/256','Vref/512','Vref/1024'],1,'8位R-2R→256级→最小步进=Vref/256。Vref=5V→≈19.5mV。');
+Q('DAC0832','DAC0832单缓冲方式只需要用到哪一级锁存？',['只有输入寄存器','输入和DAC都用','用XFER控制','用ILE控制'],0,'单缓冲：一个寄存器直通(如WR2=XFER=0)另一个受控。只需一个OUT操作可更新输出。');
+Q('DAC0832','DAC0832 ILE引脚作用？',['片选','输入锁存使能(高有效)','输出使能','复位'],1,'ILE=Input Latch Enable→与CS+WR1配合锁存输入数据。直通方式时ILE=1。');
+Q('DAC0832','DAC0832的电流输出Iout1需接什么变成电压？',['直接接负载','外接运放(I-V转换)','接电容','接电感'],1,'0832输出是电流→需外接运放→电流变电压。典型接法:运放反相输入端接Iout1,反馈电阻接内部Rfb。');
+Q('DAC0832','DAC0832模拟地和数字地怎么处理？',['直接连','分开走线,单点汇接(防数字噪声耦合)','不需地线','数字地悬空'],1,'模拟地AGND和数字地DGND分开布线,仅在一点汇聚→防止数字噪声干扰模拟输出精度。');
+Q('DAC0832','DAC0832写33H输出-1V(Vref=+5V),若Vref=+10V同样写33H输出？',['-1V','约-2V','-5V','+1V'],1,'Vout=-10×51/256≈-1.99V→约-2V。Vref加倍→输出量程加倍。');
+Q('DAC0832','DAC0832产生正弦波需要什么？',['直接写','查正弦表输出→软件延时→循环','硬件滤波','8253配合'],1,'预先存正弦值表(如256点)→查表输出→延时间隔→循环→得到阶梯近似正弦波→加低通滤波更平滑。');
+Q('DAC0832','DAC0832锯齿波周期由什么决定？',['只由CLK','每步延时(程序循环)和步数','Vref','0832自身'],1,'周期=步数(256)×每步执行时间(含OUT+CALL DELAY)。延时越长周期越大→频率越低。');
+Q('DAC0832','DAC0832当CS和WR1同时有效时,数据写入？',['DAC寄存器','输入寄存器','直接DAC','不写入'],1,'CS=0+WR1=0→ILE=1→数据打入输入寄存器。WR2=0+XFER=0→打入DAC寄存器。两级分别控。');
+
+// --- ADC0809 扩充(15→30) ---
+Q('ADC0809','ADC0809转换结束EOC=1后,下一步做什么？',['立即读数据','发OE=1(读脉冲)→读数据→OE=0','再启一次','等下一个EOC'],1,'EOC=1→数据有效→发读信号(CS+RD)→OE自动=1→数据上总线→IN读走→EOC复位准备下次。');
+Q('ADC0809','ADC0809 8个通道同时采集一个模拟量是否可行？',['可以','不行,内部一个ADC轮流切换','一半可以','取决于速度'],1,'0809只有一个ADC核心,8路MUX分时切换。\"同时采集\"需多片ADC或采样保持器。');
+Q('ADC0809','ADC0809 START和ALE通常怎么连接？',['分开控制','连一起,写端口同时锁存通道并启动','不连','经8255'],1,'START和ALE接同一写脉冲→OUT写通道号→ALE锁存通道+START上升沿启转。一箭双雕。');
+Q('ADC0809','ADC0809转换精度(量化误差)？',['±1V','±1/2 LSB≈±19.5mV(Vref=5V)','±5V','无误差'],1,'8位ADC理想量化误差=±0.5LSB=Vref/2/256=±9.8mV(Vref=5V)。实际含非线性等误差更大。');
+Q('ADC0809','ADC0809 CLK频率典型值？',['100KHz','640KHz(典型)','10MHz','1MHz'],1,'典型640KHz(转换约100μs)。常用8086 CLK经分频得到。频率太高→精度下降。');
+Q('ADC0809','ADC0809采集程序需要延时等待,延时多久？',['不确定和CLK有关','约>100μs(确保转换完成)','1μs够','10ms'],1,'典型转换时间~100μs(640KHz时钟)。程序需延时或查询EOC→转换完成再读。');
+Q('ADC0809','ADC0809多通道轮流采集程序结构？',['只测一路','循环选通道(0→7):选通道→启转→等EOC→读→存→下一通道','同时启8路','随机'],1,'FOR CH=0 TO 7:OUT选通道+启转→等EOC→IN读→存数组→NEXT。配合SI遍历存储。');
+Q('ADC0809','ADC0809 VREF-接+2V,VREF+接+5V,输入3.5V数字量？',['00H','80H(约128)','FFH','40H'],1,'量程=5-2=3V。D=(3.5-2)×256/3=1.5×256/3=128=80H。VREF-不是0V时要注意偏移！');
+Q('ADC0809','ADC0809与DAC0832在同一系统,0809输出接什么？',['DAC','数据总线(IN读取)','地址线','控制线'],1,'ADC输出→经数据总线被CPU用IN指令读取→和DAC是反方向(OUT写)。AD/DA对称理解。');
+Q('ADC0809','ADC0809的时钟可由8253提供吗？',['不能','可以,8253分频产生640KHz→CLK','只能外接晶振','必须8086CLK直供'],1,'8253分频8086时钟→产生640KHz→接0809 CLK。常用设计题套路:8253多用途(时钟源+定时)。');
+Q('ADC0809','ADC0809 OE信号什么时候有效？',['一直','读端口时(CS+RD→OE=1)','启动时','转换中'],1,'OE通常由读脉冲产生:CS·RD→OE=1→数据输出到总线→IN读走→RD上升沿OE=0→总线释放。');
+Q('ADC0809','ADC0809多片可以共享数据总线吗？',['不能','可以,不同CS+OE分别控制','共享会冲突','需加缓冲器'],1,'各片CS独立→译码器分别选通→共享数据线。CPU读哪片给哪片OE→其他OE=0→高阻不冲突。');
+Q('ADC0809','ADC0809一次转换有几个步骤？',['1个','4个:选通道→启动→等完成→读','2个','3个'],1,'标准四步流程。查询方式:OUT选+启→循环测EOC=0等待→EOC=1→IN读。中断方式EOC接INTR。');
+Q('ADC0809','ADC0809自带的8通道MUX是？',['数字开关','模拟多路选择器','计数器','运放'],1,'8选1模拟开关→C/B/A选择→某一路模拟量送到内部ADC。模拟开关导通电阻低(约1kΩ)。');
+Q('ADC0809','ADC0809 VREF接5.12V而非5V的原因？',['无意义','1LSB=5.12V/256=20mV(整数好算)','更快','更稳定'],1,'5.12V→1LSB=20mV,和常用电压对应整数关系→简化计算。考试常见5V/5.12V/10V。');
+
+// --- RS-232C 扩充(12→25) ---
+Q('RS-232C','RS-232C DB-9连接器引脚2和3分别是？',['TxD和RxD','RxD和TxD','GND和VCC','DTR和DSR'],1,'DB-9:2=RxD(收),3=TxD(发),5=GND。DTE端2收3发；DCE端相反2发3收。');
+Q('RS-232C','RS-232C DB-9连接器哪个引脚是地？',['1','5','9','2'],1,'Pin5=GND信号地。Pin2=RxD,Pin3=TxD。其余为握手信号(RTS/CTS/DTR/DSR/DCD/RI)。');
+Q('RS-232C','RS-232C的RTS/CTS是什么信号？',['数据','硬件流控:请求发送/允许发送','时钟','电源'],1,'RTS=Request To Send→DTE请求发送。CTS=Clear To Send→DCE允许发送。硬件流控握手机制。');
+Q('RS-232C','RS-232C的DTR/DSR/DCD三信号作用？',['数据','Modem控制:DTR=终端就绪DSR=Modem就绪DCD=载波检测','校验','电源'],1,'DTR→通知Modem终端就绪；DSR←Modem通知终端就绪；DCD←检测到载波(对方在线)。拨号Modem必备。');
+Q('RS-232C','RS-232C为什么用负逻辑？',['历史原因','空闲状态(断线/断电)时信号为负→\"安全\"状态','抗干扰','速度快'],1,'断线/断电→电压0V→接收端判为逻辑1(MARK)→不会误触发→安全设计。负逻辑=故障安全(fail-safe)。');
+Q('RS-232C','MC1488和MC1489分别做什么转换？',['都是TTL→RS232','1488:TTL→RS232;1489:RS232→TTL','都是RS232→TTL','1488收1489发'],1,'1488=发送器:TTL电平(0-5V)→RS-232C电平(±12V)。1489=接收器:反向。需±12V电源。');
+Q('RS-232C','RS-232C和TTL直接相连会怎样？',['正常工作','损坏器件(电平不兼容)','速度慢','没影响'],1,'TTL 0~5V vs RS-232 ±3~15V→直接连→可能烧毁TTL输入→必须经1488/1489或MAX232电平转换。');
+Q('RS-232C','MAX232与MC1488/1489相比优势？',['没优势','单+5V供电内置电荷泵产生±10V→无需双电源','更慢','更多引脚'],1,'MAX232内置电荷泵(电容升压)→单5V产生±10V→5V单片机友好。MC1488需±12V双电源。');
+Q('RS-232C','RS-232C空闲状态(无数据传输时)TxD电平？',['0V','负电压(逻辑1/MARK)','正电压','随机'],1,'空闲=逻辑1=负电压(典型-12V)。起始位=逻辑0=正电压→\"负→正\"跳变=帧开始标志。');
+Q('RS-232C','零Modem连接(无Modem直连两台PC)怎么做？',['直连','交叉TxD↔RxD+RTS↔CTS+DTR↔DSR+DCD','串联','并联'],1,'Null Modem电缆：2-3交叉,3-2交叉,5-5直连。硬件流控:RTS-CTS自环或交叉。');
+Q('RS-232C','RS-422/RS-485对比RS-232C优势？',['没优势','差分传输→更长距离(1200m)+更高速度+抗共模干扰','更简单','更便宜'],1,'RS-485差分(A/B线)→抗共模噪声→最大1200m/10Mbps(短距)。多点通信(最多32节点)。工业首选。');
+Q('RS-232C','RS-232C起始位之后紧接着什么？',['停止位','数据最低位(LSB)','校验位','最高位'],1,'串行顺序:起始位→LSB(D₀)→D₁→...→MSB(D₇)→可选校验位→停止位。记住\"低位在前\"！');
+Q('RS-232C','RS-232C停止位电平？',['低','高(逻辑1)','和起始位一样','随机'],1,'停止位=逻辑1=负电压。若检出不是1→FE(帧错)。停止位同时也是帧间最小间隔。');
+
+// --- 8259A 扩充(10→25) ---
+Q('8259A','8259A ICW₁中D₃(LTIM)设1表什么？',['边沿触发','电平触发','自动EOI','级联'],1,'D₃=LTIM:0=边沿触发,1=电平触发。D₁=SNGL:0=级联,1=单片。D₀=IC4:0=不要ICW₄,1=要。');
+Q('8259A','8259A ICW₂设IR₀中断类型号为08H时ICW₂=?',['08H','00H','10H','20H'],0,'ICW₂高5位设T₇~T₃。08H=00001000→高5位=00001→ICW₂=08H(低3位自动由IR编号填入)。');
+Q('8259A','8259A ICW₄中D₁(AEOI)设1表示？',['正常EOI','自动EOI(第二个INTA自动清ISR)','特殊EOI','不EOI'],1,'AEOI=1→CPU第二个INTA脉冲自动清除ISR对应位→省去中断服务程序中的EOI命令。');
+Q('8259A','8259A 非自动EOI,ISR中必须发什么？',['IRET','EOI命令(OCW₂=20H)','STI','CLI'],1,'非AEOI→ISR结束前:MOV AL,20H;OUT 20H,AL(或OCW₂口)。常规EOI=OCW₂ D₇D₆D₅=001。');
+Q('8259A','8259A OCW₁=FEH(11111110)屏蔽了哪些IR？',['全不屏蔽','只屏蔽IR₀','除IR₀全屏蔽','全屏蔽'],2,'OCW₁某位=1屏蔽。FEH=11111110→D₀=0(IR₀不屏蔽),D₁~D₇=1(全屏蔽)→只有IR₀可中断。');
+Q('8259A','8259A 优先级默认IR₀最高,想设IR₄最高怎么做？',['不能改','OCW₂循环优先级(指定最低→自动重排)','改硬件接线','改ICW₁'],1,'OCW₂设\"特定循环\"→设IR₃为最低→IR₄自动变最高(相邻下一级)。轮转优先级=每个ISR都是最高。');
+Q('8259A','8259A 中断结束时ISR怎么清零？',['自动','非AEOI发EOI(OCW₂);AEOI自动','不用处理','IRET清'],1,'非AEOI:发EOI命令清对应ISR位。不清→该IR永久被\"占用\"→同级+低级中断永不响应。');
+Q('8259A','8259A 查询8259A当前最高优先级中断请求用？',['读ISR','OCW₃查询命令→读查询字→得最高请求IR','读IRR','读IMR'],1,'OCW₃(D₂=1)→下次读状态口返回查询字(D₇=1有中断,D₂~D₀=最高优先级IR编号)。无INTA时用。');
+Q('8259A','8259A 级联时主片ICW₁怎么写？',['SNGL=1','SNGL=0(级联)','IC4=0','LTIM=1'],1,'主片ICW₁:D₃=LTIM(电平触发),D₁=SNGL=0(级联)。ICW₃主片:对应从片接的IR位置1。');
+Q('8259A','8259A 级联时从片ICW₃写什么？',['无所谓','从片识别码ID₂~ID₀(连主片哪个IR)','0','FFH'],1,'从片ICW₃低3位=它在主片上的IR编号。如接主片IR₂→ICW₃=02H。级联握手用。');
+Q('8259A','8259A IR₀~IR₇ 中断类型号间隔？',['不一定','通常连续间隔1(如08H~0FH)','间隔4','间隔8'],1,'ICW₂设基址→IR₀=基址,IR₁=基址+1,...,IR₇=基址+7。如ICW₂=08H→IR₀=08H...IR₇=0FH。');
+Q('8259A','8259A 多个中断同时到达,8259A怎么处理？',['随机','按优先级:高优先级的先响应(ISR置位),低等','全拒绝','后到的优先'],1,'同时多IR→8259A比较优先级→最高送入CPU(ISR置位)→低挂起→ISR发EOI后→低级被响应。');
+Q('8259A','8259A 在ISR执行中来了更高优先级中断？',['被忽略','全嵌套方式:自动响应(高打断低)','排在后面','同时执行'],1,'全嵌套:默认→高优先级中断可打断低优先级ISR(ISR多重置位)。特殊全嵌套方式用于级联从片。');
+Q('8259A','8259A OCW₂特殊EOI(SEOI)与常规EOI区别？',['没区别','SEOI指定清除某个ISR位,常规EOI清当前最高','SEOI更快','常规不需写'],1,'常规EOI清当前最高优先级的ISR位。SEOI=OCW₂ D₂D₁D₀指定某个IR级别清除→用于特定场景。');
+Q('8259A','8259A ICW₁为13H表示什么？',['边沿触发单片需ICW₄','电平触发级联','自动EOI','特殊'],0,'13H=00010011:D₄=1,D₃=0(边沿),D₁=0(单片,=0?),等=13H→D₄=1,D₃=0(边沿),D₁=1(单片),D₀=1(需ICW₄)。');
+};
+
+// 将题库填入 QUESTION_BANK
+_loadQuestions();
+
+// ═══════════════════════════════
+// 全局状态
+// ═══════════════════════════════
+const state = {
+  screen: 'welcome',        // welcome | quiz | result | review
+  testQuestions: [],         // 当前测试题目索引数组
+  currentIndex: 0,
+  selectedAnswers: [],       // {index: selectedOptionIndex}
+  score: 0,
+  timerSeconds: 0,
+  timerInterval: null,
+  catFilters: new Set(),     // 选中的分类过滤
+  wrongBook: [],             // 错题本（题目索引）
+};
+
+// 从localStorage恢复
+(function initState() {
+  const saved = localStorage.getItem('iftech_state');
+  if (saved) {
+    try {
+      const obj = JSON.parse(saved);
+      if (obj.dark) document.body.classList.add('dark');
+      if (obj.wrongBook) state.wrongBook = obj.wrongBook;
+      if (obj.catFilters) state.catFilters = new Set(obj.catFilters);
+    } catch(e) {}
+  }
+})();
+
+function saveState() {
+  localStorage.setItem('iftech_state', JSON.stringify({
+    dark: document.body.classList.contains('dark'),
+    wrongBook: state.wrongBook,
+    catFilters: [...state.catFilters],
+  }));
+}
+
+// ═══════════════════════════════
+// 工具函数
+// ═══════════════════════════════
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function getCategories() {
+  const cats = new Set();
+  QUESTION_BANK.forEach(q => cats.add(q.category));
+  return [...cats];
+}
+
+// ═══════════════════════════════
+// 暗色模式
+// ═══════════════════════════════
+function toggleDark() {
+  document.body.classList.toggle('dark');
+  const btn = document.querySelector('.hero-btn');
+  btn.textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
+  saveState();
+  renderAll();
+}
+
+// ═══════════════════════════════
+// 计时器
+// ═══════════════════════════════
+function startTimer() {
+  state.timerSeconds = 0;
+  clearInterval(state.timerInterval);
+  updateTimerDisplay();
+  state.timerInterval = setInterval(() => {
+    state.timerSeconds++;
+    updateTimerDisplay();
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(state.timerInterval);
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById('timerDisplay');
+  if (el) el.textContent = formatTime(state.timerSeconds);
+}
+
+// ═══════════════════════════════
+// 错题本
+// ═══════════════════════════════
+function addToWrongBook(qIndex) {
+  if (!state.wrongBook.includes(qIndex)) {
+    state.wrongBook.push(qIndex);
+    saveState();
+  }
+}
+
+function removeFromWrongBook(qIndex) {
+  state.wrongBook = state.wrongBook.filter(i => i !== qIndex);
+  saveState();
+}
+
+function clearWrongBook() {
+  state.wrongBook = [];
+  saveState();
+}
+
+// ═══════════════════════════════
+// 分类筛选
+// ═══════════════════════════════
+function toggleCatFilter(cat) {
+  if (state.catFilters.has(cat)) {
+    state.catFilters.delete(cat);
+  } else {
+    state.catFilters.add(cat);
+  }
+  saveState();
+  renderAll();
+}
+
+function getFilteredQuestions() {
+  if (state.catFilters.size === 0) {
+    return QUESTION_BANK.map((_, i) => i);
+  }
+  const indices = [];
+  QUESTION_BANK.forEach((q, i) => {
+    if (state.catFilters.has(q.category)) indices.push(i);
+  });
+  return indices;
+}
+
+// ═══════════════════════════════
+// 开始测试
+// ═══════════════════════════════
+function startTest() {
+  const filtered = getFilteredQuestions();
+  if (filtered.length === 0) {
+    alert('请先选择至少一个分类哦~');
+    return;
+  }
+  state.testQuestions = shuffle(filtered).slice(0, 50);
+  state.currentIndex = 0;
+  state.selectedAnswers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  startTimer();
+  renderAll();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function startWrongBookTest() {
+  if (state.wrongBook.length === 0) {
+    alert('错题本还是空的呢，先去答题攒点错题吧~');
+    return;
+  }
+  state.testQuestions = shuffle(state.wrongBook.slice());
+  state.currentIndex = 0;
+  state.selectedAnswers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  startTimer();
+  renderAll();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function startAllTest() {
+  state.testQuestions = shuffle(QUESTION_BANK.map((_, i) => i));
+  state.currentIndex = 0;
+  state.selectedAnswers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  startTimer();
+  renderAll();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ═══════════════════════════════
+// 答题交互
+// ═══════════════════════════════
+function selectAnswer(optIndex) {
+  const qi = state.currentIndex;
+  if (state.selectedAnswers[qi] !== undefined) return; // 已答不让改
+  state.selectedAnswers[qi] = optIndex;
+  const qIdx = state.testQuestions[qi];
+  const q = QUESTION_BANK[qIdx];
+  const correct = optIndex === q.answer;
+  if (correct) {
+    state.score++;
+  } else {
+    addToWrongBook(qIdx);
+  }
+  renderAll();
+}
+
+function prevQuestion() {
+  if (state.currentIndex > 0) {
+    state.currentIndex--;
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function nextQuestion() {
+  if (state.currentIndex < state.testQuestions.length - 1) {
+    state.currentIndex++;
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function goToQuestion(index) {
+  state.currentIndex = index;
+  renderAll();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function finishTest() {
+  const total = state.testQuestions.length;
+  const answered = Object.keys(state.selectedAnswers).length;
+  if (answered < total) {
+    const un = total - answered;
+    if (!confirm(`还有 ${un} 题没答呢，姐姐大人确定要交卷吗？`)) return;
+  }
+  stopTimer();
+  state.screen = 'result';
+  renderAll();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ═══════════════════════════════
+// 回到主页
+// ═══════════════════════════════
+function goHome() {
+  state.screen = 'welcome';
+  stopTimer();
+  renderAll();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ═══════════════════════════════
+// 渲染引擎
+// ═══════════════════════════════
+function renderAll() {
+  const app = document.getElementById('app');
+  const bottomBar = document.getElementById('bottomBar');
+  const heroBar = document.getElementById('heroBar');
+
+  if (state.screen === 'welcome') {
+    bottomBar.style.display = 'none';
+    renderWelcome(app);
+  } else if (state.screen === 'quiz') {
+    bottomBar.style.display = 'flex';
+    renderQuiz(app);
+  } else if (state.screen === 'result') {
+    bottomBar.style.display = 'none';
+    renderResult(app);
+  }
+  updateProgress();
+  updateHeroBtn();
+}
+
+function updateHeroBtn() {
+  const btn = document.querySelector('.hero-btn');
+  if (btn) btn.textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
+}
+
+function updateProgress() {
+  const bar = document.getElementById('progressBar');
+  const label = document.getElementById('progressLabel');
+  const scoreLabel = document.getElementById('scoreLabel');
+  if (state.screen === 'quiz' && state.testQuestions.length > 0) {
+    const total = state.testQuestions.length;
+    const answered = Object.keys(state.selectedAnswers).length;
+    const pct = Math.round((answered / total) * 100);
+    bar.style.width = pct + '%';
+    label.textContent = `${state.currentIndex + 1}/${total} · 已答${answered}`;
+    scoreLabel.textContent = `✅ ${state.score}`;
+  } else if (state.screen === 'result') {
+    bar.style.width = '100%';
+    label.textContent = '考试完成';
+    scoreLabel.textContent = `✅ ${state.score}/${state.testQuestions.length}`;
+  } else {
+    bar.style.width = '0%';
+    label.textContent = '准备开始';
+    scoreLabel.textContent = '';
+  }
+}
+
+// ═══════════════════════════════
+// 欢迎页
+// ═══════════════════════════════
+function renderWelcome(app) {
+  const cats = getCategories();
+  const filteredTotal = getFilteredQuestions().length;
+  let catGridHtml = '';
+  cats.forEach(c => {
+    const on = state.catFilters.has(c);
+    catGridHtml += `<div class="filter-chip${on ? ' on' : ''}" onclick="toggleCatFilter('${c}')">${c}</div>`;
+  });
+
+  app.innerHTML = `
+    <div class="welcome-card">
+      <div class="emoji">🖥️</div>
+      <h2>接口技术 · 答题闯关 Pro</h2>
+      <p class="info">题库共 <b>${QUESTION_BANK.length}</b> 题 · 当前筛选 <b>${filteredTotal}</b> 题 · 随机 <b>50</b> 题/次</p>
+      <div class="cat-grid">${catGridHtml}</div>
+      <p class="info" style="font-size:11px;">👆 点击分类标签筛选，不选=全部</p>
+      <button class="btn btn-pri" style="width:100%;margin-top:10px;padding:14px;font-size:16px;" onclick="startTest()">🚀 开始随机50题</button>
+      <button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="startAllTest()">📚 全部题目闯关（${QUESTION_BANK.length}题）</button>
+      <button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="startWrongBookTest()">⭐ 错题本重练（${state.wrongBook.length}题）</button>
+      <div class="stat-row">
+        <span>📋 总题 ${QUESTION_BANK.length}</span>
+        <span>⭐ 错题 ${state.wrongBook.length}</span>
+        <span>🏷️ 分类 ${cats.length}</span>
+      </div>
+      ${state.wrongBook.length > 0 ? `<button class="btn btn-bookmark" style="margin-top:6px;" onclick="if(confirm('确定清空错题本？'))clearWrongBook();renderAll();">🗑️ 清空错题本</button>` : ''}
+    </div>
+  `;
+}
+
+// ═══════════════════════════════
+// 答题页
+// ═══════════════════════════════
+function renderQuiz(app) {
+  const qi = state.currentIndex;
+  const qIdx = state.testQuestions[qi];
+  const q = QUESTION_BANK[qIdx];
+  const total = state.testQuestions.length;
+  const answered = Object.keys(state.selectedAnswers).length;
+  const userAns = state.selectedAnswers[qi];
+  const isCorrect = userAns !== undefined ? userAns === q.answer : null;
+
+  // 题目网格
+  let gridHtml = '<div class="q-grid">';
+  for (let i = 0; i < total; i++) {
+    const a = state.selectedAnswers[i];
+    let cls = '';
+    if (i === qi) cls += ' cur';
+    if (a !== undefined) {
+      const aqIdx = state.testQuestions[i];
+      cls += a === QUESTION_BANK[aqIdx].answer ? ' correct' : ' wrong';
+    }
+    gridHtml += `<div class="q-grid-dot${cls}" onclick="goToQuestion(${i})">${i + 1}</div>`;
+  }
+  gridHtml += '</div>';
+
+  // 选项
+  const labels = ['A', 'B', 'C', 'D'];
+  let optsHtml = '<div class="options">';
+  q.options.forEach((opt, i) => {
+    let cls = 'opt';
+    if (i === userAns) cls += ' selected';
+    if (userAns !== undefined) {
+      cls += ' disabled';
+      if (i === q.answer) cls += ' correct-opt';
+      if (i === userAns && i !== q.answer) cls += ' wrong-opt';
+    }
+    const icon = (userAns !== undefined && i === q.answer) ? ' ✅' : ((userAns !== undefined && i === userAns && i !== q.answer) ? ' ❌' : '');
+    optsHtml += `
+      <div class="${cls}" onclick="selectAnswer(${i})">
+        <span class="opt-letter">${labels[i]}</span>
+        <span class="opt-text">${opt}${icon}</span>
+      </div>`;
+  });
+  optsHtml += '</div>';
+
+  // 解析
+  let expHtml = '';
+  if (userAns !== undefined) {
+    const expCls = isCorrect ? 'correct' : 'wrong';
+    const expTitle = isCorrect ? '✅ 回答正确！' : '❌ 回答错误';
+    expHtml = `<div class="explanation show ${expCls}">
+      <div class="exp-title">${expTitle}</div>
+      <div>${q.explanation}</div>
+    </div>`;
+  }
+
+  // 收藏按钮
+  const isBookmarked = state.wrongBook.includes(qIdx);
+  const bmBtnHtml = userAns !== undefined && !isCorrect
+    ? `<button class="btn btn-bookmark active" onclick="removeFromWrongBook(${qIdx});renderAll();">⭐ 已收藏</button>`
+    : (isBookmarked
+      ? `<button class="btn btn-bookmark active" onclick="removeFromWrongBook(${qIdx});renderAll();">⭐ 从错题本移除</button>`
+      : '');
+
+  app.innerHTML = `
+    ${gridHtml}
+    <div class="q-card${isCorrect === true ? ' correct' : (isCorrect === false ? ' wrong' : '')}">
+      <div class="q-header">
+        <span class="q-category">${q.category}</span>
+        <span class="q-num">第 ${qi + 1}/${total} 题</span>
+        ${bmBtnHtml}
+      </div>
+      <div class="q-text">${q.question}</div>
+      ${optsHtml}
+      ${expHtml}
+    </div>
+  `;
+
+  // 更新底部按钮
+  document.getElementById('btnPrev').disabled = qi === 0;
+  document.getElementById('btnNext').disabled = qi === total - 1;
+  document.getElementById('btnSubmit').textContent = answered === total ? '📊 交卷' : `📊 交卷(${answered}/${total})`;
+
+  updateProgress();
+}
+
+// ═══════════════════════════════
+// 结果页
+// ═══════════════════════════════
+function renderResult(app) {
+  const total = state.testQuestions.length;
+  const wrongCount = total - state.score;
+  const answeredCount = Object.keys(state.selectedAnswers).length;
+  const pct = Math.round((state.score / total) * 100);
+
+  // 评级
+  let grade, gradeColor, msg;
+  if (pct >= 90) { grade = 'S'; gradeColor = 'var(--pri)'; msg = '太厉害了姐姐大人！这水平考试稳了~ 🌸'; }
+  else if (pct >= 80) { grade = 'A'; gradeColor = 'var(--green)'; msg = '非常棒！再巩固一下薄弱环节就完美了~'; }
+  else if (pct >= 70) { grade = 'B'; gradeColor = '#ffb347'; msg = '不错哦~ 看看错题本重点复习吧！'; }
+  else if (pct >= 60) { grade = 'C'; gradeColor = '#ff6584'; msg = '还需要加油呢，多刷刷错题本~'; }
+  else { grade = 'D'; gradeColor = 'var(--red)'; msg = '姐姐大人别灰心，错题本就是最好的老师！'; }
+
+  // 分类统计
+  const catStats = {};
+  state.testQuestions.forEach((qIdx, i) => {
+    const q = QUESTION_BANK[qIdx];
+    if (!catStats[q.category]) catStats[q.category] = { total: 0, correct: 0 };
+    catStats[q.category].total++;
+    const ans = state.selectedAnswers[i];
+    if (ans === q.answer) catStats[q.category].correct++;
+  });
+
+  let catBreakdownHtml = '<div class="cat-breakdown"><h4>📊 分类得分明细</h4>';
+  Object.entries(catStats).sort((a, b) => (a[1].correct / a[1].total) - (b[1].correct / b[1].total)).forEach(([cat, s]) => {
+    const cpct = Math.round((s.correct / s.total) * 100);
+    const color = cpct >= 80 ? 'var(--green)' : (cpct >= 60 ? '#ffb347' : 'var(--red)');
+    catBreakdownHtml += `
+      <div class="cat-row">
+        <span class="cat-label">${cat}</span>
+        <span class="cat-bar-wrap"><span class="cat-bar" style="width:${cpct}%;background:${color};"></span></span>
+        <span class="cat-pct" style="color:${color}">${cpct}%</span>
+      </div>`;
+  });
+  catBreakdownHtml += '</div>';
+
+  // 错题回顾
+  let reviewHtml = '';
+  state.testQuestions.forEach((qIdx, i) => {
+    const q = QUESTION_BANK[qIdx];
+    const ans = state.selectedAnswers[i];
+    if (ans !== undefined && ans !== q.answer) {
+      const labels = ['A', 'B', 'C', 'D'];
+      reviewHtml += `
+        <div class="review-item wrong-item">
+          <div class="review-q">${i + 1}. ${q.question}</div>
+          <div class="review-answer">
+            <span class="badge badge-wrong">你的答案</span> ${labels[ans]}. ${q.options[ans]}<br>
+            <span style="color:var(--green);font-weight:600;">✅ 正确答案:</span> ${labels[q.answer]}. ${q.options[q.answer]}<br>
+            <span style="font-size:11px;color:var(--muted);">${q.explanation}</span>
+          </div>
+        </div>`;
+    }
+  });
+
+  app.innerHTML = `
+    <div class="result-card">
+      <div class="result-score" style="color:${gradeColor};">${grade}</div>
+      <div style="font-size:14px;font-weight:700;color:${gradeColor};">${pct}%</div>
+      <div class="result-detail">${state.score}/${total} 正确 · 用时 ${formatTime(state.timerSeconds)} · 已答 ${answeredCount} 题</div>
+      <div class="result-bar-wrap"><div class="result-bar" style="width:${pct}%;background:${gradeColor};"></div></div>
+      <div class="result-stats">
+        <div class="stat-green"><div class="stat-val">✅ ${state.score}</div><div class="stat-lbl">正确</div></div>
+        <div class="stat-red"><div class="stat-val">❌ ${wrongCount}</div><div class="stat-lbl">错误</div></div>
+        <div><div class="stat-val" style="color:var(--muted);">⏱️</div><div class="stat-lbl">${formatTime(state.timerSeconds)}</div></div>
+      </div>
+      <div class="result-msg">${msg}</div>
+      ${catBreakdownHtml}
+      ${reviewHtml ? '<h4 style="text-align:left;margin-top:14px;font-size:13px;">📝 错题回顾</h4>' + reviewHtml : ''}
+      <div style="margin-top:16px;display:flex;gap:8px;flex-direction:column;">
+        <button class="btn btn-pri" style="width:100%;padding:14px;" onclick="startTest()">🔄 再练一组（50题）</button>
+        <button class="btn btn-outline" style="width:100%;" onclick="startWrongBookTest()">⭐ 错题本重练（${state.wrongBook.length}题）</button>
+        <button class="btn btn-outline" style="width:100%;" onclick="goHome()">🏠 返回首页</button>
+      </div>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════
+// FAB 滚动显示
+// ═══════════════════════════════
+window.addEventListener('scroll', () => {
+  const fab = document.getElementById('fabTop');
+  if (window.scrollY > 300) {
+    fab.classList.add('show');
+  } else {
+    fab.classList.remove('show');
+  }
+});
+
+// ═══════════════════════════════
+// 键盘快捷键
+// ═══════════════════════════════
+document.addEventListener('keydown', (e) => {
+  if (state.screen !== 'quiz') return;
+  const qi = state.currentIndex;
+  const total = state.testQuestions.length;
+  const userAns = state.selectedAnswers[qi];
+  if (userAns === undefined) {
+    switch(e.key) {
+      case '1': case 'a': case 'A': selectAnswer(0); break;
+      case '2': case 'b': case 'B': selectAnswer(1); break;
+      case '3': case 'c': case 'C': selectAnswer(2); break;
+      case '4': case 'd': case 'D': selectAnswer(3); break;
+    }
+  }
+  switch(e.key) {
+    case 'ArrowLeft': e.preventDefault(); prevQuestion(); break;
+    case 'ArrowRight': e.preventDefault(); nextQuestion(); break;
+    case 'Enter': e.preventDefault();
+      if (Object.keys(state.selectedAnswers).length === total) finishTest();
+      break;
+  }
+});
+
+// ═══════════════════════════════
+// 初始渲染
+// ═══════════════════════════════
+renderAll();
+</script>
+</body>
+</html>
