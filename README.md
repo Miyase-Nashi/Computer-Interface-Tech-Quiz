@@ -2,9 +2,9 @@
 
 一款面向**计算机接口技术**课程的交互式刷题应用，涵盖 8086 汇编、8255A、8253、8251A、DAC0832、ADC0809 等核心芯片知识点。
 
-## 使用方式
+## 🚀 在线使用
 
-直接在浏览器中打开 [quiz.html](quiz.html) 即可开始刷题。
+👉 **[点击这里开始刷题](https://miyase-nashi.github.io/Computer-Interface-Tech-Quiz/)**
 
 ## 功能特点
 
